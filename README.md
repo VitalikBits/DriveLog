@@ -13,7 +13,10 @@ DriveLog — вебзастосунок для обліку витрат на а
 - JWT + BCrypt
 
 ### Frontend
-- To be determined
+- React (Vite / Next.js)
+- TypeScript
+- Tailwind CSS
+- Lucide React / React Icons
 
 ### Testing
 - Jest
