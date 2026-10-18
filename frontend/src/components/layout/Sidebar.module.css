@@ -1,0 +1,161 @@
+.sidebar {
+    width: 240px;
+    min-width: 240px;
+    height: 100vh;
+    background-color: #ffffff;
+    border-right: 1px solid #e5e7eb;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 16px;
+    box-sizing: border-box;
+    justify-content: space-between;
+    /* Розводить меню і профіль вниз */
+}
+
+.logoContainer {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    /* Зменшили відступ між квадратиком і текстом DriveLog */
+    padding-left: 4px;
+    margin-bottom: 24px;
+}
+
+.logoBadge {
+    width: 32px;
+    height: 32px;
+    background-color: #8b0000;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 18px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.logoText {
+    font-weight: 700;
+    font-size: 20px;
+    color: #8b0000;
+}
+
+.navMenu {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+}
+
+.navItem {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: #4b5563;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    width: 100%;
+    text-align: left;
+}
+
+.navItem:hover {
+    background-color: #f3f4f6;
+    color: #111827;
+}
+
+.navItem.active {
+    background-color: #fef2f2;
+    color: #8b0000;
+    font-weight: 600;
+}
+
+.userProfile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 4px;
+    border-top: 1px solid #f3f4f6;
+    margin-top: auto;
+    /* Опускаємо профіль максимально вниз */
+}
+
+.avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: #fecdd3;
+    color: #8b0000;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+}
+
+.userInfo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    /* Вирівнюємо ім'я та пошту по лівому краю чітко під одне одним */
+    gap: 1px;
+}
+
+.userName {
+    font-size: 13px;
+    font-weight: 600;
+    color: #111827;
+    line-height: 1.2;
+}
+
+.userEmail {
+    font-size: 11px;
+    color: #6b7280;
+    line-height: 1.2;
+}
+
+@media (max-width: 900px) {
+    .sidebar {
+        width: 72px !important;
+        min-width: 72px !important;
+        padding: 16px 8px !important;
+    }
+    .logoText,
+    .navItem span,
+    .userName,
+    .userEmail {
+        display: none !important;
+    }
+    .logoContainer {
+        padding-left: 0;
+        justify-content: center;
+    }
+    .navItem {
+        justify-content: center;
+        padding: 10px;
+    }
+    .userProfile {
+        justify-content: center;
+        padding: 12px 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 70px;
+        /* Звужуємо сайдбар до ширини іконок */
+        padding: 16px 8px;
+    }
+    /* Ховаємо текст пунктів меню, залишаючи лише іконки */
+    .navText,
+    .userName,
+    .userEmail,
+    .logoText {
+        display: none !important;
+    }
+}
