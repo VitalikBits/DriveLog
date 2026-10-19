@@ -1,0 +1,59 @@
+.statsContainer {
+    display: flex;
+    gap: 16px;
+    width: 100%;
+    margin-top: 16px;
+}
+
+.statCard {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 16px;
+    flex: 1;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    display: flex;
+    flex-direction: column;
+}
+
+.statHeader {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.iconRed {
+    color: #8b0000;
+}
+
+.statLabel {
+    font-size: 12px;
+    color: #6b7280;
+    font-weight: 500;
+}
+
+.statBody {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.statValue {
+    font-size: 17px;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 4px;
+}
+
+.statSubtext {
+    font-size: 11px;
+    color: #9ca3af;
+}
+
+.statSubtextGreen {
+    font-size: 11px;
+    color: #059669;
+    font-weight: 500;
+}

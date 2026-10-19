@@ -1,0 +1,330 @@
+.pageContainer {
+    padding: 32px 40px;
+    /* Симетричний відступ навколо усієї робочої області */
+    background-color: #f9fafb;
+    min-height: 100vh;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+
+.contentWrapper {
+    max-width: 1040px;
+    /* Трохи розширюємо контент, щоб заповнити простір праворуч */
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    box-sizing: border-box;
+}
+
+.filledContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.pageHeader {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+    align-items: flex-start;
+    width: 100%;
+}
+
+.pageTitle {
+    font-size: 24px;
+    font-weight: 700;
+    color: #111827;
+    margin: 0;
+}
+
+.pageSubtitle {
+    font-size: 14px;
+    color: #6b7280;
+    margin: 0;
+}
+
+
+/* Верхній рядок розтягується на всю ширину розширеного блоку */
+
+.topBar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.dropdownContainer {
+    position: relative;
+    display: inline-block;
+}
+
+.carDropdown {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #111827;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+    cursor: pointer;
+    width: 260px;
+}
+
+.carDropdownMenu {
+    position: absolute;
+    top: 44px;
+    left: 0;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    z-index: 20;
+    padding: 4px;
+    box-sizing: border-box;
+}
+
+.carDropdownItem {
+    padding: 10px 12px 10px 16px;
+    font-size: 14px;
+    color: #374151;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+.carDropdownItem:hover {
+    background-color: #f3f4f6;
+}
+
+.carDropdownItemActive {
+    position: relative;
+    padding: 10px 36px 10px 16px;
+    font-size: 14px;
+    color: #8b0000;
+    font-weight: 600;
+    background-color: #fef2f2;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.carDropdownItemActive svg {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.addCarBtn {
+    background-color: #f3f4f6;
+    color: #374151;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s;
+}
+
+.addCarBtn:hover {
+    background-color: #e5e7eb;
+}
+
+
+/* Картка авто та нижні плашки гарно розтягуються до правого краю */
+
+.mainContent {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.emptyContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+
+/* Верхній банер «Вітаємо в DriveLog!» розтягується на всю ширину сітки */
+
+.emptyTopBanner {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    text-align: left;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.emptyTopBanner h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #111827;
+    margin: 0 0 6px 0;
+}
+
+.emptyTopBanner p {
+    font-size: 14px;
+    color: #6b7280;
+    margin: 0;
+}
+
+.emptyHeroSection {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 24px 16px;
+}
+
+.emptyCarIcon {
+    width: 64px;
+    height: 64px;
+    background: linear-gradient(135deg, #fdf4f4 0%, #f9e8e8 100%);
+    color: #881337;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 12px rgba(136, 19, 55, 0.08);
+}
+
+.emptyHeroSection h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #111827;
+    margin: 0 0 6px 0;
+}
+
+.emptyHeroSection p {
+    font-size: 14px;
+    color: #6b7280;
+    margin: 0 0 20px 0;
+}
+
+.emptyAddBtn {
+    background-color: #881337;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: background-color 0.15s;
+    box-shadow: 0 2px 6px rgba(136, 19, 55, 0.2);
+}
+
+.emptyAddBtn:hover {
+    background-color: #700f2d;
+}
+
+.emptyFeaturesRow {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.featureCard {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    text-align: left;
+}
+
+.featureIconWrapper {
+    width: 40px;
+    height: 40px;
+    background-color: #fdf2f2;
+    color: #881337;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.featureCard h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #111827;
+    margin: 0 0 4px 0;
+    line-height: 1.2;
+}
+
+.featureCard p {
+    font-size: 13px;
+    color: #6b7280;
+    margin: 0;
+    line-height: 1.4;
+}
+
+
+/* Адаптивність при звуженні вікна */
+
+@media (max-width: 1050px) {
+    .pageContainer {
+        padding: 24px 20px;
+    }
+    .topBar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .carDropdown {
+        width: 100%;
+        order: 1;
+    }
+    .addCarBtn {
+        order: 2;
+        /* Чітко під випадайкою та перед картою */
+        width: 100%;
+        justify-content: center;
+    }
+    .mainContent,
+    .pageHeader,
+    .emptyContainer {
+        width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .pageContainer {
+        padding: 16px;
+    }
+    .emptyFeaturesRow {
+        grid-template-columns: 1fr;
+    }
+}
