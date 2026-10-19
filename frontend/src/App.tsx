@@ -1,122 +1,79 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from 'react';
+import LoginForm from './components/auth/LoginForm';
+import RegisterForm from './components/auth/RegisterForm';
+import './App.css';
 
 function App() {
-  const [count, setCount] = useState(0)
+  // Стан для перемикання між формою входу ('login') та реєстрації ('register')
+  const [isLogin, setIsLogin] = useState(true);
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <div className="auth-page">
+      {/* Ліва брендова панель */}
+      <div className="auth-sidebar">
+        <div className="brand-header">
+          <div className="brand-logo">D</div>
+          <span className="brand-name">DriveLog</span>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
+
+        <div className="sidebar-content">
+          <div className="badge">
+            <span>🚗</span> Система обліку авто
+          </div>
+          
+          <h1 className="sidebar-title">
+            Контроль витрат вашого авто<br />
+            в одному місці
+          </h1>
+          <p className="sidebar-subtitle">
+            Відстежуйте заправки, сервіси та пробіг без зайвих зусиль
           </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
 
-      <div className="ticks"></div>
+          {/* Картка автомобіля */}
+          <div className="car-card">
+            <div className="car-card-header">
+              <span className="car-name">Volkswagen Passat B8</span>
+              <span className="car-status">В гаражі</span>
+            </div>
+            <div className="car-card-details">
+              <div>Пробіг: <strong>185 000 км</strong></div>
+              <div className="car-card-divider"></div>
+              <div>Витрата: <strong className="green-text">6.2 л / 100 км</strong></div>
+            </div>
+          </div>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+          {/* Перелік фіч */}
+          <div className="features-list">
+            <div className="feature-item">
+              <span className="feature-icon">🧮</span>
+              <span>Автоматичний розрахунок витрат</span>
+            </div>
+            <div className="feature-item">
+              <span className="feature-icon">⛽</span>
+              <span>Зручна статистика заправок</span>
+            </div>
+            <div className="feature-item">
+              <span className="feature-icon">🚘</span>
+              <span>Управління кількома авто</span>
+            </div>
+          </div>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        <div className="sidebar-footer">
+          © 2026 DriveLog. Всі права захищені.
+        </div>
+      </div>
+
+      {/* Права частина з формою */}
+      <div className="auth-main">
+        {isLogin ? (
+          <LoginForm onSwitchToRegister={() => setIsLogin(false)} />
+        ) : (
+          <RegisterForm onSwitchToLogin={() => setIsLogin(true)} />
+        )}
+      </div>
+    </div>
+  );
 }
 
-export default App
+export default App;
