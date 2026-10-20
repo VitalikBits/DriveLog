@@ -1,0 +1,418 @@
+.container {
+    padding: 20px 28px;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+
+
+/* Header */
+
+.header {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.title {
+    font-size: 26px;
+    font-weight: 700;
+    color: #1a1515;
+    margin: 0 0 4px 0;
+    text-align: left;
+}
+
+.subtitle {
+    font-size: 13px;
+    color: #8c8585;
+    margin: 0;
+    text-align: left;
+}
+
+
+/* Control Bar */
+
+.controlBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    width: 100%;
+}
+
+.selectWrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.carSelectBtn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 40px;
+    min-width: 220px;
+    padding: 0 16px;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1a1515;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+
+.carSelectBtn:hover {
+    border-color: #cbd5e1;
+}
+
+.selectArrow {
+    border: solid #495057;
+    border-width: 0 2px 2px 0;
+    display: inline-block;
+    padding: 3px;
+    transform: rotate(45deg);
+    flex-shrink: 0;
+}
+
+.addButton {
+    height: 40px;
+    padding: 0 18px;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1a1515;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.addButton:hover {
+    border-color: #8b1a2b;
+    color: #8b1a2b;
+    background-color: #fdf2f4;
+}
+
+
+/* Dropdown Menu (Авто та Період) */
+
+.dropdownMenu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 100%;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    z-index: 50;
+    overflow: hidden;
+    padding: 4px;
+    box-sizing: border-box;
+}
+
+
+/* Спеціально для випадаючого меню періоду, щоб воно відкривалося рівно по правого краю і не вилазило за екран */
+
+.filtersGroup .selectWrapper .dropdownMenu {
+    left: auto;
+    right: 0;
+    min-width: 160px;
+}
+
+.dropdownItem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    font-size: 13px;
+    color: #212529;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+.dropdownItem:hover {
+    background-color: #f8f9fa;
+}
+
+.dropdownItemActive {
+    background-color: #fdf2f4;
+    color: #8b1a2b;
+    font-weight: 600;
+}
+
+.checkIcon {
+    color: #8b1a2b;
+    font-weight: 700;
+    font-size: 13px;
+    margin-left: 12px;
+}
+
+
+/* Stats Cards */
+
+.statsGrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.statCard {
+    background-color: #ffffff;
+    border-radius: 16px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    /* Іконка по центру вертикалі плашки */
+    gap: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+    border: 1px solid #f1f3f5;
+    box-sizing: border-box;
+}
+
+.statIcon {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background-color: #fdf2f4;
+    color: #8b1a2b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.statContent {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    /* Фіксуємо вирівнювання всього текстового блоку зліва */
+    text-align: left;
+    /* Усі рядки тексту суворо по лівому краю */
+}
+
+.statLabel {
+    font-size: 12px;
+    color: #8c8585;
+    margin-bottom: 2px;
+    text-align: left;
+}
+
+.statValue {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1a1515;
+    margin-bottom: 2px;
+    text-align: left;
+}
+
+.statSubtext {
+    font-size: 11px;
+    color: #a09a9a;
+    text-align: left;
+}
+
+
+/* Table Card */
+
+.tableCard {
+    background-color: #ffffff;
+    border-radius: 18px;
+    padding: 20px 24px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+    border: 1px solid #f1f3f5;
+    box-sizing: border-box;
+}
+
+.tableHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.tableTitle {
+    font-size: 17px;
+    font-weight: 700;
+    color: #1a1515;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.filtersGroup {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+
+/* Search & Filter Buttons */
+
+.searchInputWrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 170px;
+    flex-shrink: 0;
+}
+
+.searchIcon {
+    position: absolute;
+    left: 10px;
+    color: #a09a9a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.searchInput {
+    height: 36px;
+    padding: 6px 10px 6px 32px;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #1a1515;
+    outline: none;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.searchInput::placeholder {
+    color: #a09a9a;
+}
+
+.searchInput:focus {
+    border-color: #8b1a2b;
+    box-shadow: 0 0 0 3px rgba(139, 26, 43, 0.1);
+}
+
+.filterSelectBtn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 36px;
+    padding: 6px 12px;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1a1515;
+    cursor: pointer;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+
+.filterSelectBtn:hover {
+    border-color: #8b1a2b;
+    background-color: #fdf2f4;
+    color: #8b1a2b;
+}
+
+
+/* Table Styling */
+
+.tableContainer {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    min-width: 680px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.table th {
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #8c8585;
+    border-bottom: 1px solid #f1f3f5;
+    white-space: nowrap;
+}
+
+.table td {
+    padding: 14px;
+    font-size: 13px;
+    color: #212529;
+    border-bottom: 1px solid #f8f9fa;
+    white-space: nowrap;
+}
+
+.table tr:last-child td {
+    border-bottom: none;
+}
+
+.boldText {
+    font-weight: 600;
+}
+
+
+/* ==========================================================================
+   📱 АДАПТИВНІСТЬ
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+    .container {
+        padding: 16px;
+    }
+    .statsGrid {
+        gap: 12px;
+    }
+    .statCard {
+        padding: 14px;
+    }
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 14px 10px;
+    }
+    .controlBar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .selectWrapper,
+    .carSelectBtn,
+    .addButton {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .statsGrid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    .tableHeader {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+    .filtersGroup {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .searchInputWrapper {
+        width: calc(50% - 6px);
+    }
+    .filterSelectBtn {
+        width: 100%;
+    }
+}
