@@ -159,3 +159,119 @@
         display: none !important;
     }
 }
+
+
+/* Контейнер для профілю і випадаючого меню */
+
+.profileContainer {
+    position: relative;
+    width: 100%;
+}
+
+
+/* Сам блок профілю робимо клікабельним */
+
+.userProfile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 4px;
+    border-top: 1px solid #f3f4f6;
+    margin-top: auto;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background-color 0.2s ease;
+}
+
+.userProfile:hover {
+    background-color: #f9fafb;
+}
+
+
+/* Випадаюче меню */
+
+.dropdownMenu {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    width: 100%;
+    min-width: 210px;
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    padding: 8px;
+    margin-bottom: 8px;
+    z-index: 100;
+    box-sizing: border-box;
+    animation: fadeIn 0.15s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.dropdownHeader {
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.dropdownUserName {
+    font-size: 13px;
+    font-weight: 600;
+    color: #111827;
+}
+
+.dropdownUserEmail {
+    font-size: 11px;
+    color: #6b7280;
+}
+
+.dropdownDivider {
+    height: 1px;
+    background-color: #f3f4f6;
+    margin: 6px 0;
+}
+
+.dropdownItem {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 10px;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #374151;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+    text-align: left;
+}
+
+.dropdownItem:hover {
+    background-color: #f3f4f6;
+    color: #111827;
+}
+
+
+/* Червоний стиль для кнопці виходу */
+
+.logoutItem {
+    color: #dc2626;
+}
+
+.logoutItem:hover {
+    background-color: #fef2f2;
+    color: #b91c1c;
+}
