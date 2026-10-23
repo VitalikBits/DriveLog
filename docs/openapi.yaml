@@ -1,0 +1,1082 @@
+openapi: 3.0.3
+info:
+  title: DriveLog API
+  version: 0.1.0
+  description: Draft API-first contract for team review; not implemented or approved. Currency UAH, mileage km,
+    ISO 8601 UTC timestamps. Refresh token stored in HttpOnly secure cookie (proposed).
+servers:
+- url: http://localhost:3000
+  description: Local development
+tags:
+- name: Auth
+- name: Vehicles
+- name: Fuel
+- name: Service
+- name: Analytics
+- name: Reports
+- name: Places
+paths:
+  /api/auth/register:
+    post:
+      tags:
+      - Auth
+      summary: Register
+      operationId: post_api_auth_register
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResult'
+        '400':
+          description: Malformed input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterInput'
+  /api/auth/login:
+    post:
+      tags:
+      - Auth
+      summary: Log in
+      operationId: post_api_auth_login
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResult'
+        '400':
+          description: Malformed input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginInput'
+  /api/auth/refresh:
+    post:
+      tags:
+      - Auth
+      summary: Rotate refresh cookie and issue access token
+      operationId: post_api_auth_refresh
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tokens'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/auth/logout:
+    post:
+      tags:
+      - Auth
+      summary: Revoke current refresh session
+      operationId: post_api_auth_logout
+      responses:
+        '204':
+          description: No content
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/auth/me:
+    get:
+      tags:
+      - Auth
+      summary: Current user
+      operationId: get_api_auth_me
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - bearerAuth: []
+  /api/vehicles:
+    get:
+      tags:
+      - Vehicles
+      summary: List own vehicles
+      operationId: get_api_vehicles
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Vehicle'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - Vehicles
+      summary: Create vehicle
+      operationId: post_api_vehicles
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+        '400':
+          description: Malformed input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleInput'
+  /api/vehicles/{id}:
+    get:
+      tags:
+      - Vehicles
+      summary: Get own vehicle
+      operationId: get_api_vehicles_id
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - bearerAuth: []
+      parameters:
+      - &id001
+        name: id
+        in: path
+        required: true
+        schema: &id002
+          type: string
+          format: uuid
+    patch:
+      tags:
+      - Vehicles
+      summary: Update own vehicle characteristics
+      operationId: patch_api_vehicles_id
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+        '400':
+          description: Malformed input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehiclePatch'
+      parameters:
+      - *id001
+    delete:
+      tags:
+      - Vehicles
+      summary: Delete vehicle and dependent logs
+      operationId: delete_api_vehicles_id
+      responses:
+        '204':
+          description: No content
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - bearerAuth: []
+      parameters:
+      - *id001
+  /api/vehicles/{id}/fuel-logs:
+    get:
+      tags:
+      - Fuel
+      summary: List fuel logs (append-only)
+      operationId: get_api_vehicles_id_fuel_logs
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FuelLog'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - bearerAuth: []
+      parameters:
+      - *id001
+    post:
+      tags:
+      - Fuel
+      summary: Add fuel log; atomically update odometer
+      operationId: post_api_vehicles_id_fuel_logs
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FuelLog'
+        '400':
+          description: Malformed input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FuelInput'
+      parameters:
+      - *id001
+  /api/vehicles/{id}/service-logs:
+    get:
+      tags:
+      - Service
+      summary: List service records
+      operationId: get_api_vehicles_id_service_logs
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServiceLog'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - bearerAuth: []
+      parameters:
+      - *id001
+    post:
+      tags:
+      - Service
+      summary: Create service record
+      operationId: post_api_vehicles_id_service_logs
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceLog'
+        '400':
+          description: Malformed input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceInput'
+      parameters:
+      - *id001
+  /api/vehicles/{id}/service-logs/{logId}:
+    patch:
+      tags:
+      - Service
+      summary: Edit service details; mileage immutable (proposed)
+      operationId: patch_api_vehicles_id_service_logs_logId
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceLog'
+        '400':
+          description: Malformed input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServicePatch'
+      parameters:
+      - *id001
+      - &id003
+        name: logId
+        in: path
+        required: true
+        schema: *id002
+    delete:
+      tags:
+      - Service
+      summary: Delete service record; requires reminder recalculation
+      operationId: delete_api_vehicles_id_service_logs_logId
+      responses:
+        '204':
+          description: No content
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - bearerAuth: []
+      parameters:
+      - *id001
+      - *id003
+  /api/vehicles/{id}/maintenance:
+    get:
+      tags:
+      - Service
+      summary: Maintenance status
+      operationId: get_api_vehicles_id_maintenance
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Maintenance'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - bearerAuth: []
+      parameters:
+      - *id001
+  /api/vehicles/{id}/analytics:
+    get:
+      tags:
+      - Analytics
+      summary: Aggregated vehicle analytics
+      operationId: get_api_vehicles_id_analytics
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Analytics'
+        '400':
+          description: Malformed input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - bearerAuth: []
+      parameters: &id004
+      - *id001
+      - name: from
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        schema:
+          type: string
+          format: date
+  /api/vehicles/{id}/report:
+    get:
+      tags:
+      - Reports
+      summary: Download PDF service book
+      operationId: get_api_vehicles_id_report
+      responses:
+        '200':
+          description: PDF file
+          headers:
+            Content-Disposition:
+              schema: &id005
+                type: string
+              description: attachment; filename="drivelog-report.pdf"
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Malformed input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - bearerAuth: []
+      parameters: *id004
+  /api/places:
+    get:
+      tags:
+      - Places
+      summary: Search nearby automotive places (provider TBD)
+      operationId: get_api_places
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Place'
+        '400':
+          description: Malformed input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '502':
+          description: External provider failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: lat
+        in: query
+        required: true
+        schema:
+          type: number
+          minimum: -90
+          maximum: 90
+      - name: lon
+        in: query
+        required: true
+        schema:
+          type: number
+          minimum: -180
+          maximum: 180
+      - name: radius_km
+        in: query
+        schema:
+          type: number
+          minimum: 0.1
+          maximum: 50
+          default: 10
+      - name: category
+        in: query
+        schema:
+          type: string
+          enum:
+          - SERVICE
+          - GAS_STATION
+          - CAR_WASH
+          - PARTS_SHOP
+      - name: min_rating
+        in: query
+        schema:
+          type: number
+          minimum: 0
+          maximum: 5
+      - name: q
+        in: query
+        schema: *id005
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    User:
+      type: object
+      properties:
+        id: *id002
+        email:
+          type: string
+          format: email
+        created_at: &id007
+          type: string
+          format: date-time
+      required:
+      - id
+      - email
+    RegisterInput:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+      required:
+      - email
+      - password
+    LoginInput:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password: *id005
+      required:
+      - email
+      - password
+    Tokens:
+      type: object
+      properties:
+        access_token: *id005
+        token_type:
+          type: string
+          example: Bearer
+        expires_in:
+          type: integer
+          example: 900
+      required:
+      - access_token
+      - token_type
+      - expires_in
+    AuthResult:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        tokens:
+          $ref: '#/components/schemas/Tokens'
+      required:
+      - user
+      - tokens
+    VehicleInput:
+      type: object
+      properties:
+        brand: *id005
+        model: *id005
+        year:
+          type: integer
+          minimum: 1886
+        fuel_type:
+          type: string
+          enum:
+          - PETROL
+          - DIESEL
+          - LPG
+          - HYBRID
+          - ELECTRIC
+        engine_volume:
+          type: number
+          exclusiveMinimum: 0
+        initial_mileage: &id006
+          type: integer
+          minimum: 0
+      required:
+      - brand
+      - model
+      - year
+      - fuel_type
+      - engine_volume
+      - initial_mileage
+    VehiclePatch:
+      type: object
+      properties:
+        brand: *id005
+        model: *id005
+        year:
+          type: integer
+          minimum: 1886
+        fuel_type:
+          type: string
+          enum:
+          - PETROL
+          - DIESEL
+          - LPG
+          - HYBRID
+          - ELECTRIC
+        engine_volume:
+          type: number
+          exclusiveMinimum: 0
+    Vehicle:
+      type: object
+      properties:
+        id: *id002
+        user_id: *id002
+        brand: *id005
+        model: *id005
+        year:
+          type: integer
+        fuel_type: *id005
+        engine_volume:
+          type: number
+        initial_mileage: *id006
+        current_mileage: *id006
+        created_at: *id007
+        updated_at: *id007
+      required:
+      - id
+      - user_id
+      - brand
+      - model
+      - year
+      - fuel_type
+      - engine_volume
+      - initial_mileage
+      - current_mileage
+    FuelInput:
+      type: object
+      properties:
+        date: *id007
+        mileage: *id006
+        liters:
+          type: number
+          exclusiveMinimum: 0
+        cost: &id008
+          type: number
+          minimum: 0
+        is_full_tank:
+          type: boolean
+      required:
+      - date
+      - mileage
+      - liters
+      - cost
+      - is_full_tank
+    FuelLog:
+      type: object
+      properties:
+        id: *id002
+        vehicle_id: *id002
+        date: *id007
+        mileage: *id006
+        liters:
+          type: number
+        cost: *id008
+        is_full_tank:
+          type: boolean
+        consumption_l_per_100km:
+          type: number
+          nullable: true
+          description: null if insufficient/invalid comparison; partial-fill rules TBD
+        created_at: *id007
+      required:
+      - id
+      - vehicle_id
+      - date
+      - mileage
+      - liters
+      - cost
+      - is_full_tank
+    ServiceInput:
+      type: object
+      properties:
+        date: *id007
+        mileage: *id006
+        category: &id009
+          type: string
+          enum:
+          - OIL
+          - BRAKES
+          - SUSPENSION
+          - PARTS
+          - LABOR
+          - OTHER
+        description: *id005
+        service_location: *id005
+        parts_cost: *id008
+        labor_cost: *id008
+        resets_maintenance_interval: &id010
+          type: boolean
+          default: false
+      required:
+      - date
+      - mileage
+      - category
+      - parts_cost
+      - labor_cost
+    ServicePatch:
+      type: object
+      properties:
+        date: *id007
+        category:
+          type: string
+          enum:
+          - OIL
+          - BRAKES
+          - SUSPENSION
+          - PARTS
+          - LABOR
+          - OTHER
+        description: *id005
+        service_location: *id005
+        parts_cost: *id008
+        labor_cost: *id008
+        resets_maintenance_interval:
+          type: boolean
+    ServiceLog:
+      type: object
+      properties:
+        id: *id002
+        vehicle_id: *id002
+        date: *id007
+        mileage: *id006
+        category: *id009
+        description: *id005
+        service_location: *id005
+        parts_cost: *id008
+        labor_cost: *id008
+        resets_maintenance_interval: *id010
+        total_cost: *id008
+        created_at: *id007
+        updated_at: *id007
+      required:
+      - id
+      - vehicle_id
+      - date
+      - mileage
+      - category
+      - parts_cost
+      - labor_cost
+      - total_cost
+    Maintenance:
+      type: object
+      properties:
+        current_mileage: *id006
+        last_maintenance_mileage:
+          type: integer
+          nullable: true
+        interval_km:
+          type: integer
+          example: 10000
+        km_until_next_service:
+          type: integer
+          nullable: true
+        needs_service:
+          type: boolean
+          nullable: true
+      required:
+      - current_mileage
+      - interval_km
+    Analytics:
+      type: object
+      properties:
+        period:
+          type: object
+          properties:
+            from:
+              type: string
+              format: date
+            to:
+              type: string
+              format: date
+        total_cost: *id008
+        fuel_cost: *id008
+        service_cost: *id008
+        parts_cost: *id008
+        average_consumption_l_per_100km:
+          type: number
+          nullable: true
+        current_mileage: *id006
+        cost_per_km:
+          type: number
+          nullable: true
+      required:
+      - total_cost
+      - fuel_cost
+      - service_cost
+      - parts_cost
+      - current_mileage
+    Place:
+      type: object
+      properties:
+        id: *id005
+        name: *id005
+        category:
+          type: string
+          enum:
+          - SERVICE
+          - GAS_STATION
+          - CAR_WASH
+          - PARTS_SHOP
+        address: *id005
+        latitude:
+          type: number
+        longitude:
+          type: number
+        distance_km:
+          type: number
+          nullable: true
+        rating:
+          type: number
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+      required:
+      - id
+      - name
+      - category
+      - latitude
+      - longitude
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: *id005
+            message: *id005
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  field: *id005
+                  message: *id005
+          required:
+          - code
+          - message
+      required:
+      - error
