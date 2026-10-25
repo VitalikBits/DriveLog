@@ -38,6 +38,7 @@ This contract defines HTTP requests from Frontend to Backend, and responses retu
 
 ```json
 {
+  "name": "Viktoriia",
   "email": "driver@example.com",
   "password": "StrongPass123"
 }
@@ -49,6 +50,7 @@ This contract defines HTTP requests from Frontend to Backend, and responses retu
 {
   "user": {
     "id": "550e8400-e29b-41d4-a716-446655440000",
+    "name": "Viktoriia",
     "email": "driver@example.com",
     "created_at": "2026-10-22T10:00:00Z"
   },
@@ -78,14 +80,14 @@ This contract defines HTTP requests from Frontend to Backend, and responses retu
 | 1 | POST | `/api/vehicles/{id}/fuel-logs` | Add fuel log | 201 |
 | 2 | GET | `/api/vehicles/{id}/service-logs` | List service history | 200 |
 | 2 | POST | `/api/vehicles/{id}/service-logs` | Add service record | 201 |
-| 2 | PATCH | `/api/vehicles/{id}/service-logs/{logId}` | Edit service details | 200 |
-| 2 | DELETE | `/api/vehicles/{id}/service-logs/{logId}` | Delete service record | 204 |
+| 2 | PATCH | `/api/vehicles/{id}/service-logs/{logId}` | Edit service details (safe fields only) | 200 |
 | 2 | GET | `/api/vehicles/{id}/maintenance` | Maintenance status | 200 |
 | 2 | GET | `/api/vehicles/{id}/analytics?from=YYYY-MM-DD&to=YYYY-MM-DD` | Aggregate costs | 200 |
-| 2 | GET | `/api/vehicles/{id}/report?from=YYYY-MM-DD&to=YYYY-MM-DD` | Download PDF | 200 |
-| 3 | GET | `/api/places?lat=...&lon=...&radius_km=...` | Search nearby places | 200 |
+| 2 | GET | `/api/vehicles/{id}/report?from=YYYY-MM-DD&to=YYYY-MM-DD` | Download PDF report | 200 |
+| 3 | GET | `/api/places?lat=...&lon=...&radius_km=...&category=...&q=...` | Search nearby places | 200 |
 
-**No PATCH or DELETE for individual fuel logs:** fuel history is append-only; deleting the parent vehicle cascades to logs.
+**No PATCH or DELETE for individual fuel logs:** fuel history is append-only; deleting the parent vehicle cascades to logs.  
+**No DELETE for individual service records:** to preserve history integrity and mileage calculations; `PATCH` is restricted to safe fields only.
 
 ## 4. Vehicle contract
 
@@ -93,12 +95,13 @@ This contract defines HTTP requests from Frontend to Backend, and responses retu
 
 ```json
 {
-  "brand": "Volkswagen",
-  "model": "Golf IV",
-  "year": 2000,
-  "fuel_type": "PETROL",
-  "engine_volume": 1.6,
-  "initial_mileage": 234000
+  "brand": "Tesla",
+  "model": "Model 3",
+  "year": 2023,
+  "fuel_type": "ELECTRIC",
+  "engine_volume": null,
+  "initial_mileage": 15000,
+  "photo_url": null
 }
 ```
 
@@ -108,13 +111,14 @@ This contract defines HTTP requests from Frontend to Backend, and responses retu
 {
   "id": "7c99bce3-6c48-4a67-84c5-5a9b50e48211",
   "user_id": "550e8400-e29b-41d4-a716-446655440000",
-  "brand": "Volkswagen",
-  "model": "Golf IV",
-  "year": 2000,
-  "fuel_type": "PETROL",
-  "engine_volume": 1.6,
-  "initial_mileage": 234000,
-  "current_mileage": 234000,
+  "brand": "Tesla",
+  "model": "Model 3",
+  "year": 2023,
+  "fuel_type": "ELECTRIC",
+  "engine_volume": null,
+  "initial_mileage": 15000,
+  "current_mileage": 15000,
+  "photo_url": null,
   "created_at": "2026-10-22T10:00:00Z",
   "updated_at": "2026-10-22T10:00:00Z"
 }
@@ -130,11 +134,14 @@ This contract defines HTTP requests from Frontend to Backend, and responses retu
 
 ```json
 {
-  "date": "2026-10-22T10:00:00Z",
+  "date": "2026-10-25",
   "mileage": 234500,
   "liters": 35.5,
+  "price_per_liter": 59.15,
   "cost": 2100,
-  "is_full_tank": true
+  "is_full_tank": true,
+  "station": "OKKO",
+  "fuel_type": "A-95"
 }
 ```
 
@@ -144,17 +151,20 @@ This contract defines HTTP requests from Frontend to Backend, and responses retu
 {
   "id": "5bcfe69e-b8db-443d-bdcc-8c5707f7bd91",
   "vehicle_id": "7c99bce3-6c48-4a67-84c5-5a9b50e48211",
-  "date": "2026-10-22T10:00:00Z",
+  "date": "2026-10-25",
   "mileage": 234500,
   "liters": 35.5,
+  "price_per_liter": 59.15,
   "cost": 2100,
   "is_full_tank": true,
+  "fuel_type": "A-95",
+  "station": "OKKO",
   "consumption_l_per_100km": null,
   "created_at": "2026-10-22T10:00:00Z"
 }
 ```
 
-**Rules:** mileage >= vehicle current mileage (equal is allowed); liters > 0; cost >= 0; `is_full_tank` must be explicitly sent as true or false. On creation, `current_mileage` becomes the maximum of its previous value and new mileage, within one database transaction. `consumption_l_per_100km` is `null` when calculation is not possible (e.g. first refueling, zero odometer delta). Exact partial-fill algorithm remains **TBD**; no false numerical result should be returned. List responses are arrays sorted chronologically (oldest first; tie-break by ID).
+**Rules:** mileage >= vehicle current mileage (equal is allowed); liters > 0; cost >= 0; `is_full_tank` must be explicitly sent as true or false. On creation, `current_mileage` becomes the maximum of its previous value and new mileage, within one database transaction. `consumption_l_per_100km` is `null` when calculation is not possible.
 
 ## 6. Service and maintenance contract
 
@@ -162,7 +172,7 @@ This contract defines HTTP requests from Frontend to Backend, and responses retu
 
 ```json
 {
-  "date": "2026-10-22T10:00:00Z",
+  "date": "2026-10-25",
   "mileage": 235000,
   "category": "BRAKES",
   "description": "Replace brake pads",
@@ -175,14 +185,11 @@ This contract defines HTTP requests from Frontend to Backend, and responses retu
 
 `201 Created` returns these fields plus `id`, `vehicle_id`, `total_cost: 2100`, `created_at`, `updated_at`.
 
-- `mileage` is **required**. This is explicitly tested in TC-036, although the earlier database draft incorrectly marked it nullable.
-- `mileage` must be >= vehicle current mileage when creating the record; creating a record may increase the odometer atomically.
-- Category enum (proposed): `OIL`, `BRAKES`, `SUSPENSION`, `PARTS`, `LABOR`, `OTHER`.
-- `parts_cost` and `labor_cost` are both required and nonnegative; `total_cost` is calculated, not stored.
-- `PATCH` allows description, date, location, category, costs and maintenance-reset flag. Editing mileage is excluded pending an agreed historical correction policy.
-- `DELETE` is proposed; reminder calculation must be recomputed if the deleted record was qualifying maintenance.
-- `GET /api/vehicles/{id}/maintenance` returns `current_mileage`, `last_maintenance_mileage`, `interval_km: 10000`, `km_until_next_service`, `needs_service`. If no qualifying maintenance baseline exists, the last three values other than interval are nullable as appropriate; **baseline policy TBD**.
-- A reminder becomes due at exactly 10,000 km since last qualifying maintenance (TC-039); a new qualifying service resets the interval (TC-041).
+- `mileage` is required and must be `>=` vehicle current mileage when creating.
+- Category enum: `OIL`, `BRAKES`, `SUSPENSION`, `PARTS`, `LABOR`, `OTHER`.
+- `parts_cost` and `labor_cost` are required and nonnegative; `total_cost` is calculated automatically.
+- `PATCH /api/vehicles/{id}/service-logs/{logId}` allows updating safe fields without modifying historical date or mileage.
+- Deletion of individual service records is disabled to maintain history integrity.
 
 ## 7. Analytics contract
 
@@ -192,30 +199,28 @@ This contract defines HTTP requests from Frontend to Backend, and responses retu
 
 ```json
 {
-  "period": {"from": "2026-10-01", "to": "2026-10-31"},
   "total_cost": 4200,
   "fuel_cost": 2100,
   "service_cost": 600,
   "parts_cost": 1500,
-  "average_consumption_l_per_100km": null,
   "current_mileage": 235000,
   "cost_per_km": 4.2
 }
 ```
 
-The example assumes 1,000 km driven since initial mileage and a total of 4,200 UAH. Period bounds are inclusive calendar dates (UTC interpretation proposed). Cost per km = total expenses divided by distance driven, if distance > 0; otherwise `null`. Fuel, parts and labor/service buckets must not double-count the same amount. Average consumption follows the agreed fuel algorithm. Empty periods return zeros and `null` for unavailable ratios.
+Cost per km = total expenses divided by distance driven, if distance > 0; otherwise `null`.
 
 ## 8. PDF report contract
 
 `GET /api/vehicles/{id}/report?from=2026-10-01&to=2026-10-31`
 
-Returns `200 OK` with `Content-Type: application/pdf` and `Content-Disposition: attachment; filename="drivelog-report.pdf"`. PDF contains vehicle information, fuel and service tables, and total expenses. Frontend handles this as a binary Blob, **not JSON**.
+Returns `200 OK` with `Content-Type: application/pdf` and `Content-Disposition: attachment; filename="drivelog-report.pdf"`. Frontend handles this as a binary Blob.
 
-## 9. Nearby places contract (Sprint 3; provider TBD)
+## 9. Nearby places contract
 
-`GET /api/places?lat=49.84&lon=24.03&radius_km=10&category=SERVICE&min_rating=4&q=repair`
+`GET /api/places?lat=49.84&lon=24.03&radius_km=10&category=SERVICE&q=repair`
 
-Returns a JSON array of places. Each place includes `id`, `name`, `category`, `latitude`, `longitude`, and may include `address`, `distance_km`, `rating`, `phone` when provided by the external service. Browser location permission is a **Frontend responsibility**. The selected provider, rate limits, available ratings, and geocoding fallback must be agreed before implementation.
+Returns a JSON array of `Place` objects, containing `id`, `name`, `category`, `address`, `latitude`, `longitude`, `distance_km`, `phone`, and `rating`.
 
 ## 10. Error format
 
@@ -225,10 +230,7 @@ All JSON errors use the same structure:
 {
   "error": {
     "code": "VALIDATION_ERROR",
-    "message": "Invalid request data",
-    "details": [
-      {"field": "mileage", "message": "Must be at least current_mileage"}
-    ]
+    "message": "Invalid request data"
   }
 }
 ```
@@ -269,5 +271,48 @@ For `204 No Content`, response body is empty. Passwords, password hashes, refres
 7. **Maps:** choose external provider and decide whether `/api/places` is a Backend proxy.
 8. **Data model:** `service_location` is needed for the stated service-history requirement but was missing from the earlier ERD; add it if approved.
 9. **Vehicle fields:** confirm `fuel_type` enum and how electric cars without engine displacement should be represented; current draft requires positive `engine_volume` and therefore needs adjustment if EV support is in scope.
+
+## 13. Decisions and Engineering Solutions (Approved)
+
+1. **Service mileage conflict:** change `docs/database-design.md` and Prisma schema to `service_logs.mileage NOT NULL` to match TC-036.
+
+2. **Maintenance record:** 
+   - **What qualifies as a reset (`resets_maintenance_interval: true`):** Performing major or basic maintenance (such as engine oil and filter replacement, brake fluid change, etc.) after which the mileage countdown to the next service starts fresh. Controlled by the boolean flag `resets_maintenance_interval`.
+   - **Initial mileage treatment before first maintenance:** The starting point before the first service record is derived from `initial_mileage` specified in the vehicle profile. The first service record can have a mileage equal to or greater than `initial_mileage`.
+
+3. **Fuel:** 
+   - **Chronological ordering:** All fuel logs are automatically sorted by the backend by date and odometer. If a user adds a log with a past date, the backend must recalculate consumption metrics for adjacent records.
+   - **Partial refuels and formulas:** 
+     - If a refuel is partial (`is_full_tank: false`), average fuel consumption (`consumption_l_per_100km`) is **not calculated** (returns `null`), as it is impossible to accurately measure fuel burned between non-full tanks.
+     - If a refuel is full (`is_full_tank: true`), consumption is calculated using the formula:  
+       $$\text{Consumption} = \frac{\text{Total liters from all refuels since the last full tank up to current} \times 100}{\text{Current mileage} - \text{Mileage of previous full tank}}$$
+
+4. **Auth:** 
+   - **Refresh Token:** Stored exclusively in **`HttpOnly`, `Secure`, SameSite=Lax** cookies (inaccessible via frontend JavaScript to prevent XSS).
+   - **Access Token:** Short-lived JWT (e.g., 15 minutes) passed in the `Authorization: Bearer <token>` header.
+   - **CORS / CSRF:** Backend configures explicit CORS with credentials enabled (`Access-Control-Allow-Credentials: true`). Cookie-based security relies on SameSite attributes and standard header protections.
+   - **Logout (`/api/auth/logout`):** The server revokes the session in the database and clears the refresh cookie (`Set-Cookie` with zero expiration).
+
+5. **Service history:** 
+   - **Deletion:** Completely **disabled** for individual service records to preserve history integrity and mileage calculation chains. Deletion is only allowed via cascade when deleting the parent vehicle.
+   - **Editing (`PATCH`):** Allowed only for safe fields (`category`, `description`, `service_location`, `parts_cost`, `labor_cost`, `resets_maintenance_interval`).
+   - **Immutable-mileage rule:** The date and `mileage` of a service record **cannot be edited** after creation to prevent odometer conflicts.
+
+6. **Costs:** 
+   - **Currency:** Strictly **UAH** (Ukrainian Hryvnia). All monetary amounts are accepted as numeric values (stored as DECIMAL in the database).
+   - **Categorization:** Expenses are categorized into Fuel (`FuelLog`), Service/Labor (`ServiceLog.labor_cost` and `parts_cost`), and consolidated in Analytics (`Analytics` calculating total costs and `cost_per_km`).
+
+7. **Maps:** 
+   - **External Provider:** Utilizing **Nominatim (OpenStreetMap)** for geocoding and place searching.
+   - **Backend Proxy (`/api/places`):** The endpoint acts as a backend proxy. The frontend requests our backend (`GET /api/places?lat=...&lon=...`), which securely queries the external map API, maps the response to our `Place` schema, and returns sanitized data.
+
+8. **Data model (`service_location`):** 
+   - **Status:** **Approved and added.** The `service_location` field (string representing the garage or service station name/address) is integrated into `ServiceInput`, `ServicePatch`, and `ServiceLog` schemas.
+
+9. **Vehicle fields (Electric Vehicles and Engine Volume):** 
+   - **Solution for EVs:** 
+     - The `engine_volume` field (number) is made **nullable** or allowed to be `0` for electric vehicles (e.g., EVs without internal combustion engines).
+     - In `openapi.yaml`, the strict rule `exclusiveMinimum: true` for `engine_volume` is adjusted to allow `minimum: 0` (where `0` denotes an electric vehicle).
+
 
 **Approval checklist:** Backend owner ☐ · Frontend owner ☐ · QA owner ☐ · Instructor ☐

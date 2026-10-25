@@ -2,26 +2,31 @@ openapi: 3.0.3
 info:
   title: DriveLog API
   version: 0.1.0
-  description: Draft API-first contract for team review; not implemented or approved. Currency UAH, mileage km,
-    ISO 8601 UTC timestamps. Refresh token stored in HttpOnly secure cookie (proposed).
+  description: Draft API-first contract for team review; not implemented or approved. Currency UAH, mileage km, ISO 8601 UTC timestamps. Refresh token stored in HttpOnly secure cookie (proposed).
 servers:
-- url: http://localhost:3000
-  description: Local development
+  - url: http://localhost:3000
+    description: Local development
 tags:
-- name: Auth
-- name: Vehicles
-- name: Fuel
-- name: Service
-- name: Analytics
-- name: Reports
-- name: Places
+  - name: Auth
+  - name: Vehicles
+  - name: Fuel
+  - name: Service
+  - name: Analytics
+  - name: Reports
+  - name: Places
 paths:
   /api/auth/register:
     post:
       tags:
-      - Auth
+        - Auth
       summary: Register
       operationId: post_api_auth_register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterInput'
       responses:
         '201':
           description: Success
@@ -47,18 +52,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+
+  /api/auth/login:
+    post:
+      tags:
+        - Auth
+      summary: Log in
+      operationId: post_api_auth_login
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/RegisterInput'
-  /api/auth/login:
-    post:
-      tags:
-      - Auth
-      summary: Log in
-      operationId: post_api_auth_login
+              $ref: '#/components/schemas/LoginInput'
       responses:
         '200':
           description: Success
@@ -78,16 +84,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/LoginInput'
+
   /api/auth/refresh:
     post:
       tags:
-      - Auth
+        - Auth
       summary: Rotate refresh cookie and issue access token
       operationId: post_api_auth_refresh
       responses:
@@ -103,10 +104,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+
   /api/auth/logout:
     post:
       tags:
-      - Auth
+        - Auth
       summary: Revoke current refresh session
       operationId: post_api_auth_logout
       responses:
@@ -118,12 +120,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+
   /api/auth/me:
     get:
       tags:
-      - Auth
+        - Auth
       summary: Current user
       operationId: get_api_auth_me
+      security:
+        - bearerAuth: []
       responses:
         '200':
           description: Success
@@ -137,14 +142,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-      security:
-      - bearerAuth: []
+
   /api/vehicles:
     get:
       tags:
-      - Vehicles
+        - Vehicles
       summary: List own vehicles
       operationId: get_api_vehicles
+      security:
+        - bearerAuth: []
       responses:
         '200':
           description: Success
@@ -160,13 +166,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-      security:
-      - bearerAuth: []
     post:
       tags:
-      - Vehicles
+        - Vehicles
       summary: Create vehicle
       operationId: post_api_vehicles
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleInput'
       responses:
         '201':
           description: Success
@@ -192,20 +204,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-      security:
-      - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/VehicleInput'
+
   /api/vehicles/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
     get:
       tags:
-      - Vehicles
+        - Vehicles
       summary: Get own vehicle
       operationId: get_api_vehicles_id
+      security:
+        - bearerAuth: []
       responses:
         '200':
           description: Success
@@ -225,21 +239,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-      security:
-      - bearerAuth: []
-      parameters:
-      - &id001
-        name: id
-        in: path
-        required: true
-        schema: &id002
-          type: string
-          format: uuid
     patch:
       tags:
-      - Vehicles
+        - Vehicles
       summary: Update own vehicle characteristics
       operationId: patch_api_vehicles_id
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehiclePatch'
       responses:
         '200':
           description: Success
@@ -271,21 +283,13 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-      security:
-      - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/VehiclePatch'
-      parameters:
-      - *id001
     delete:
       tags:
-      - Vehicles
+        - Vehicles
       summary: Delete vehicle and dependent logs
       operationId: delete_api_vehicles_id
+      security:
+        - bearerAuth: []
       responses:
         '204':
           description: No content
@@ -301,16 +305,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-      security:
-      - bearerAuth: []
-      parameters:
-      - *id001
+
   /api/vehicles/{id}/fuel-logs:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
     get:
       tags:
-      - Fuel
-      summary: List fuel logs (append-only)
+        - Fuel
+      summary: List fuel logs
       operationId: get_api_vehicles_id_fuel_logs
+      security:
+        - bearerAuth: []
       responses:
         '200':
           description: Success
@@ -332,15 +342,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-      security:
-      - bearerAuth: []
-      parameters:
-      - *id001
     post:
       tags:
-      - Fuel
-      summary: Add fuel log; atomically update odometer
+        - Fuel
+      summary: Add fuel log
       operationId: post_api_vehicles_id_fuel_logs
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FuelInput'
       responses:
         '201':
           description: Success
@@ -372,22 +386,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-      security:
-      - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/FuelInput'
-      parameters:
-      - *id001
+
   /api/vehicles/{id}/service-logs:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
     get:
       tags:
-      - Service
+        - Service
       summary: List service records
       operationId: get_api_vehicles_id_service_logs
+      security:
+        - bearerAuth: []
       responses:
         '200':
           description: Success
@@ -409,15 +423,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-      security:
-      - bearerAuth: []
-      parameters:
-      - *id001
     post:
       tags:
-      - Service
+        - Service
       summary: Create service record
       operationId: post_api_vehicles_id_service_logs
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceInput'
       responses:
         '201':
           description: Success
@@ -449,22 +467,34 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+
+  /api/vehicles/{id}/service-logs/{logId}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: logId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags:
+        - Service
+      summary: Edit service details (safe fields only)
+      operationId: patch_api_vehicles_id_service_logs_logId
       security:
-      - bearerAuth: []
+        - bearerAuth: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ServiceInput'
-      parameters:
-      - *id001
-  /api/vehicles/{id}/service-logs/{logId}:
-    patch:
-      tags:
-      - Service
-      summary: Edit service details; mileage immutable (proposed)
-      operationId: patch_api_vehicles_id_service_logs_logId
+              $ref: '#/components/schemas/ServicePatch'
       responses:
         '200':
           description: Success
@@ -496,81 +526,32 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-      security:
-      - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ServicePatch'
-      parameters:
-      - *id001
-      - &id003
-        name: logId
+
+  /api/vehicles/{id}/analytics:
+    parameters:
+      - name: id
         in: path
         required: true
-        schema: *id002
-    delete:
-      tags:
-      - Service
-      summary: Delete service record; requires reminder recalculation
-      operationId: delete_api_vehicles_id_service_logs_logId
-      responses:
-        '204':
-          description: No content
-        '401':
-          description: Unauthenticated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '404':
-          description: Not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-      security:
-      - bearerAuth: []
-      parameters:
-      - *id001
-      - *id003
-  /api/vehicles/{id}/maintenance:
+        schema:
+          type: string
+          format: uuid
+      - name: from
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        schema:
+          type: string
+          format: date
     get:
       tags:
-      - Service
-      summary: Maintenance status
-      operationId: get_api_vehicles_id_maintenance
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Maintenance'
-        '401':
-          description: Unauthenticated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '404':
-          description: Not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-      security:
-      - bearerAuth: []
-      parameters:
-      - *id001
-  /api/vehicles/{id}/analytics:
-    get:
-      tags:
-      - Analytics
+        - Analytics
       summary: Aggregated vehicle analytics
       operationId: get_api_vehicles_id_analytics
+      security:
+        - bearerAuth: []
       responses:
         '200':
           description: Success
@@ -596,45 +577,30 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-      security:
-      - bearerAuth: []
-      parameters: &id004
-      - *id001
-      - name: from
-        in: query
-        schema:
-          type: string
-          format: date
-      - name: to
-        in: query
-        schema:
-          type: string
-          format: date
+
   /api/vehicles/{id}/report:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
     get:
       tags:
-      - Reports
-      summary: Download PDF service book
+        - Reports
+      summary: Download digital service book report as PDF
       operationId: get_api_vehicles_id_report
+      security:
+        - bearerAuth: []
       responses:
         '200':
-          description: PDF file
-          headers:
-            Content-Disposition:
-              schema: &id005
-                type: string
-              description: attachment; filename="drivelog-report.pdf"
+          description: PDF file successfully generated
           content:
             application/pdf:
               schema:
                 type: string
                 format: binary
-        '400':
-          description: Malformed input
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
         '401':
           description: Unauthenticated
           content:
@@ -647,15 +613,51 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-      security:
-      - bearerAuth: []
-      parameters: *id004
+
   /api/places:
     get:
       tags:
-      - Places
-      summary: Search nearby automotive places (provider TBD)
+        - Places
+      summary: Search nearby automotive places
       operationId: get_api_places
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: lat
+          in: query
+          required: true
+          schema:
+            type: number
+            minimum: -90
+            maximum: 90
+        - name: lon
+          in: query
+          required: true
+          schema:
+            type: number
+            minimum: -180
+            maximum: 180
+        - name: radius_km
+          in: query
+          schema:
+            type: number
+            minimum: 0.1
+            maximum: 50
+            default: 10
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum:
+              - SERVICE
+              - GAS_STATION
+              - CAR_WASH
+              - PARTS_SHOP
+        - name: q
+          in: query
+          schema:
+            type: string
+            description: Free-text search query for place name
       responses:
         '200':
           description: Success
@@ -677,54 +679,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-        '502':
-          description: External provider failure
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-      security:
-      - bearerAuth: []
-      parameters:
-      - name: lat
-        in: query
-        required: true
-        schema:
-          type: number
-          minimum: -90
-          maximum: 90
-      - name: lon
-        in: query
-        required: true
-        schema:
-          type: number
-          minimum: -180
-          maximum: 180
-      - name: radius_km
-        in: query
-        schema:
-          type: number
-          minimum: 0.1
-          maximum: 50
-          default: 10
-      - name: category
-        in: query
-        schema:
-          type: string
-          enum:
-          - SERVICE
-          - GAS_STATION
-          - CAR_WASH
-          - PARTS_SHOP
-      - name: min_rating
-        in: query
-        schema:
-          type: number
-          minimum: 0
-          maximum: 5
-      - name: q
-        in: query
-        schema: *id005
+
 components:
   securitySchemes:
     bearerAuth:
@@ -735,19 +690,29 @@ components:
     User:
       type: object
       properties:
-        id: *id002
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: "Вікторія"
         email:
           type: string
           format: email
-        created_at: &id007
+        created_at:
           type: string
           format: date-time
       required:
-      - id
-      - email
+        - id
+        - name
+        - email
+
     RegisterInput:
       type: object
       properties:
+        name:
+          type: string
+          example: "Вікторія"
         email:
           type: string
           format: email
@@ -755,22 +720,27 @@ components:
           type: string
           minLength: 8
       required:
-      - email
-      - password
+        - name
+        - email
+        - password
+
     LoginInput:
       type: object
       properties:
         email:
           type: string
           format: email
-        password: *id005
+        password:
+          type: string
       required:
-      - email
-      - password
+        - email
+        - password
+
     Tokens:
       type: object
       properties:
-        access_token: *id005
+        access_token:
+          type: string
         token_type:
           type: string
           example: Bearer
@@ -778,9 +748,10 @@ components:
           type: integer
           example: 900
       required:
-      - access_token
-      - token_type
-      - expires_in
+        - access_token
+        - token_type
+        - expires_in
+
     AuthResult:
       type: object
       properties:
@@ -789,258 +760,343 @@ components:
         tokens:
           $ref: '#/components/schemas/Tokens'
       required:
-      - user
-      - tokens
+        - user
+        - tokens
+
     VehicleInput:
       type: object
       properties:
-        brand: *id005
-        model: *id005
+        brand:
+          type: string
+        model:
+          type: string
         year:
           type: integer
           minimum: 1886
         fuel_type:
           type: string
           enum:
-          - PETROL
-          - DIESEL
-          - LPG
-          - HYBRID
-          - ELECTRIC
+            - PETROL
+            - DIESEL
+            - LPG
+            - HYBRID
+            - ELECTRIC
         engine_volume:
           type: number
-          exclusiveMinimum: 0
-        initial_mileage: &id006
+          minimum: 0
+          nullable: true
+          description: Engine volume in liters (0 or null for electric vehicles)
+        initial_mileage:
           type: integer
           minimum: 0
+        photo_url:
+          type: string
+          nullable: true
+          description: URL or path to vehicle photo
       required:
-      - brand
-      - model
-      - year
-      - fuel_type
-      - engine_volume
-      - initial_mileage
+        - brand
+        - model
+        - year
+        - fuel_type
+        - initial_mileage
+
     VehiclePatch:
       type: object
       properties:
-        brand: *id005
-        model: *id005
+        brand:
+          type: string
+        model:
+          type: string
         year:
           type: integer
           minimum: 1886
         fuel_type:
           type: string
           enum:
-          - PETROL
-          - DIESEL
-          - LPG
-          - HYBRID
-          - ELECTRIC
+            - PETROL
+            - DIESEL
+            - LPG
+            - HYBRID
+            - ELECTRIC
         engine_volume:
           type: number
-          exclusiveMinimum: 0
+          minimum: 0
+          nullable: true
+          description: Engine volume in liters (0 or null for electric vehicles)
+        photo_url:
+          type: string
+          nullable: true
+          description: URL or path to vehicle photo
+
     Vehicle:
       type: object
       properties:
-        id: *id002
-        user_id: *id002
-        brand: *id005
-        model: *id005
+        id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        brand:
+          type: string
+        model:
+          type: string
         year:
           type: integer
-        fuel_type: *id005
+        fuel_type:
+          type: string
         engine_volume:
           type: number
-        initial_mileage: *id006
-        current_mileage: *id006
-        created_at: *id007
-        updated_at: *id007
+          nullable: true
+        initial_mileage:
+          type: integer
+        current_mileage:
+          type: integer
+        photo_url:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
       required:
-      - id
-      - user_id
-      - brand
-      - model
-      - year
-      - fuel_type
-      - engine_volume
-      - initial_mileage
-      - current_mileage
+        - id
+        - user_id
+        - brand
+        - model
+        - year
+        - fuel_type
+        - initial_mileage
+        - current_mileage
+
     FuelInput:
       type: object
       properties:
-        date: *id007
-        mileage: *id006
+        date:
+          type: string
+          format: date
+          example: "2026-10-25"
+        mileage:
+          type: integer
+          minimum: 0
         liters:
           type: number
-          exclusiveMinimum: 0
-        cost: &id008
+          minimum: 0
+          exclusiveMinimum: true
+        price_per_liter:
+          type: number
+          minimum: 0
+        cost:
           type: number
           minimum: 0
         is_full_tank:
           type: boolean
+        fuel_type:
+          type: string
+          nullable: true
+          example: "A-95"
+          description: Specific fuel type for this fill-up
+        station:
+          type: string
+          nullable: true
+          example: "OKKO"
+          description: Gas station network name
       required:
-      - date
-      - mileage
-      - liters
-      - cost
-      - is_full_tank
+        - date
+        - mileage
+        - liters
+        - cost
+        - is_full_tank
+
     FuelLog:
       type: object
       properties:
-        id: *id002
-        vehicle_id: *id002
-        date: *id007
-        mileage: *id006
+        id:
+          type: string
+          format: uuid
+        vehicle_id:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        mileage:
+          type: integer
         liters:
           type: number
-        cost: *id008
+        price_per_liter:
+          type: number
+          nullable: true
+        cost:
+          type: number
         is_full_tank:
           type: boolean
+        fuel_type:
+          type: string
+          nullable: true
+        station:
+          type: string
+          nullable: true
         consumption_l_per_100km:
           type: number
           nullable: true
-          description: null if insufficient/invalid comparison; partial-fill rules TBD
-        created_at: *id007
+        created_at:
+          type: string
+          format: date-time
       required:
-      - id
-      - vehicle_id
-      - date
-      - mileage
-      - liters
-      - cost
-      - is_full_tank
+        - id
+        - vehicle_id
+        - date
+        - mileage
+        - liters
+        - cost
+        - is_full_tank
+
     ServiceInput:
       type: object
       properties:
-        date: *id007
-        mileage: *id006
-        category: &id009
+        date:
+          type: string
+          format: date
+          example: "2026-10-25"
+        mileage:
+          type: integer
+          minimum: 0
+        category:
           type: string
           enum:
-          - OIL
-          - BRAKES
-          - SUSPENSION
-          - PARTS
-          - LABOR
-          - OTHER
-        description: *id005
-        service_location: *id005
-        parts_cost: *id008
-        labor_cost: *id008
-        resets_maintenance_interval: &id010
+            - OIL
+            - BRAKES
+            - SUSPENSION
+            - PARTS
+            - LABOR
+            - OTHER
+        description:
+          type: string
+        service_location:
+          type: string
+        parts_cost:
+          type: number
+          minimum: 0
+        labor_cost:
+          type: number
+          minimum: 0
+        resets_maintenance_interval:
           type: boolean
           default: false
       required:
-      - date
-      - mileage
-      - category
-      - parts_cost
-      - labor_cost
+        - date
+        - mileage
+        - category
+        - parts_cost
+        - labor_cost
+
     ServicePatch:
       type: object
       properties:
-        date: *id007
         category:
           type: string
           enum:
-          - OIL
-          - BRAKES
-          - SUSPENSION
-          - PARTS
-          - LABOR
-          - OTHER
-        description: *id005
-        service_location: *id005
-        parts_cost: *id008
-        labor_cost: *id008
+            - OIL
+            - BRAKES
+            - SUSPENSION
+            - PARTS
+            - LABOR
+            - OTHER
+        description:
+          type: string
+        service_location:
+          type: string
+        parts_cost:
+          type: number
+          minimum: 0
+        labor_cost:
+          type: number
+          minimum: 0
         resets_maintenance_interval:
           type: boolean
+
     ServiceLog:
       type: object
       properties:
-        id: *id002
-        vehicle_id: *id002
-        date: *id007
-        mileage: *id006
-        category: *id009
-        description: *id005
-        service_location: *id005
-        parts_cost: *id008
-        labor_cost: *id008
-        resets_maintenance_interval: *id010
-        total_cost: *id008
-        created_at: *id007
-        updated_at: *id007
-      required:
-      - id
-      - vehicle_id
-      - date
-      - mileage
-      - category
-      - parts_cost
-      - labor_cost
-      - total_cost
-    Maintenance:
-      type: object
-      properties:
-        current_mileage: *id006
-        last_maintenance_mileage:
+        id:
+          type: string
+          format: uuid
+        vehicle_id:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        mileage:
           type: integer
-          nullable: true
-        interval_km:
-          type: integer
-          example: 10000
-        km_until_next_service:
-          type: integer
-          nullable: true
-        needs_service:
+        category:
+          type: string
+        description:
+          type: string
+        service_location:
+          type: string
+        parts_cost:
+          type: number
+        labor_cost:
+          type: number
+        resets_maintenance_interval:
           type: boolean
-          nullable: true
+        total_cost:
+          type: number
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
       required:
-      - current_mileage
-      - interval_km
+        - id
+        - vehicle_id
+        - date
+        - mileage
+        - category
+        - parts_cost
+        - labor_cost
+        - total_cost
+
     Analytics:
       type: object
       properties:
-        period:
-          type: object
-          properties:
-            from:
-              type: string
-              format: date
-            to:
-              type: string
-              format: date
-        total_cost: *id008
-        fuel_cost: *id008
-        service_cost: *id008
-        parts_cost: *id008
-        average_consumption_l_per_100km:
+        total_cost:
           type: number
-          nullable: true
-        current_mileage: *id006
+        fuel_cost:
+          type: number
+        service_cost:
+          type: number
+        parts_cost:
+          type: number
+        current_mileage:
+          type: integer
         cost_per_km:
           type: number
           nullable: true
+          description: Cost of maintenance per 1 km of mileage
       required:
-      - total_cost
-      - fuel_cost
-      - service_cost
-      - parts_cost
-      - current_mileage
+        - total_cost
+        - fuel_cost
+        - service_cost
+        - parts_cost
+        - current_mileage
+
     Place:
       type: object
       properties:
-        id: *id005
-        name: *id005
+        id:
+          type: string
+        name:
+          type: string
         category:
           type: string
-          enum:
-          - SERVICE
-          - GAS_STATION
-          - CAR_WASH
-          - PARTS_SHOP
-        address: *id005
+        address:
+          type: string
         latitude:
           type: number
         longitude:
@@ -1048,35 +1104,34 @@ components:
         distance_km:
           type: number
           nullable: true
-        rating:
-          type: number
-          nullable: true
+          description: Distance from user location in kilometers
         phone:
           type: string
           nullable: true
+        rating:
+          type: number
+          nullable: true
+          minimum: 0
+          maximum: 5
       required:
-      - id
-      - name
-      - category
-      - latitude
-      - longitude
+        - id
+        - name
+        - category
+        - latitude
+        - longitude
+
     Error:
       type: object
       properties:
         error:
           type: object
           properties:
-            code: *id005
-            message: *id005
-            details:
-              type: array
-              items:
-                type: object
-                properties:
-                  field: *id005
-                  message: *id005
+            code:
+              type: string
+            message:
+              type: string
           required:
-          - code
-          - message
+            - code
+            - message
       required:
-      - error
+        - error
