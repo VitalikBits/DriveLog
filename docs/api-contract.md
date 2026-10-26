@@ -28,7 +28,7 @@ This contract defines HTTP requests from Frontend to Backend, and responses retu
 - `POST /api/auth/login`: same response shape; returns `401` for invalid credentials.
 - `POST /api/auth/refresh`: sends refresh cookie (`credentials: 'include'`); rotates refresh token and returns new access token.
 - `POST /api/auth/logout`: revokes refresh session, clears cookie; `204`.
-- `GET /api/auth/me`: returns current user; requires access token.
+- `GET /api/auth/me`: returns current user; updates the current user profile (name, email, avatar); requires access token.
 
 **Browser integration:** for cross-origin cookie requests, Backend must configure an explicit CORS origin and credentials; Frontend must send `credentials: 'include'`. CSRF protections for cookie-based refresh/logout must be decided before implementation. Access tokens should not be stored in localStorage by default.
 
@@ -52,6 +52,7 @@ This contract defines HTTP requests from Frontend to Backend, and responses retu
     "id": "550e8400-e29b-41d4-a716-446655440000",
     "name": "Viktoriia",
     "email": "driver@example.com",
+    "avatar_url": null,
     "created_at": "2026-10-22T10:00:00Z"
   },
   "tokens": {
@@ -71,6 +72,7 @@ This contract defines HTTP requests from Frontend to Backend, and responses retu
 | 1 | POST | `/api/auth/refresh` | Rotate refresh token | 200 |
 | 1 | POST | `/api/auth/logout` | Log out | 204 |
 | 1 | GET | `/api/auth/me` | Current user | 200 |
+| 1 | PATCH | `/api/auth/me` | Update current user profile | 200 |
 | 1 | GET | `/api/vehicles` | Own vehicles | 200 |
 | 1 | POST | `/api/vehicles` | Create vehicle | 201 |
 | 1 | GET | `/api/vehicles/{id}` | Vehicle details | 200 |
@@ -313,6 +315,11 @@ For `204 No Content`, response body is empty. Passwords, password hashes, refres
    - **Solution for EVs:** 
      - The `engine_volume` field (number) is made **nullable** or allowed to be `0` for electric vehicles (e.g., EVs without internal combustion engines).
      - In `openapi.yaml`, the strict rule `exclusiveMinimum: true` for `engine_volume` is adjusted to allow `minimum: 0` (where `0` denotes an electric vehicle).
+
+10. **User Profile & Avatar:** 
+    - **Solution for User Profile:** 
+      - The `PATCH /api/auth/me` endpoint is added to allow updating the current user profile from the frontend `ProfileModal.tsx`.
+      - In `openapi.yaml`, the `User` and `UserPatch` schemas include the `avatar_url` field (nullable string) to support user profile pictures.
 
 
 **Approval checklist:** Backend owner ☐ · Frontend owner ☐ · QA owner ☐ · Instructor ☐

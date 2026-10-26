@@ -142,6 +142,44 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+    patch:
+      tags:
+        - Auth
+      summary: Update current user profile
+      operationId: patch_api_auth_me
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserPatch'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Malformed input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 
   /api/vehicles:
     get:
@@ -699,6 +737,10 @@ components:
         email:
           type: string
           format: email
+        avatar_url:
+          type: string
+          nullable: true
+          description: URL or path to user avatar photo
         created_at:
           type: string
           format: date-time
@@ -706,6 +748,20 @@ components:
         - id
         - name
         - email
+
+    UserPatch:
+      type: object
+      properties:
+        name:
+          type: string
+          example: "Вікторія"
+        email:
+          type: string
+          format: email
+        avatar_url:
+          type: string
+          nullable: true
+          description: URL or path to user avatar photo
 
     RegisterInput:
       type: object
