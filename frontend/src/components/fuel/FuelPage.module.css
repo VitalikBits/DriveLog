@@ -4,6 +4,18 @@
     max-width: 1200px;
     margin: 0 auto;
     box-sizing: border-box;
+    height: 100%;
+    /* Дозволяємо прокрутку лише за потреби, а overflow усуває зайвий скрол на повній висоті */
+    overflow-y: auto;
+    scrollbar-width: none;
+    /* Прибирає скролбар у Firefox */
+}
+
+
+/* Прибираємо скролбар для Chrome/Safari, залишаючи можливість прокручування якщо потрібно */
+
+.container::-webkit-scrollbar {
+    display: none;
 }
 
 
@@ -328,9 +340,34 @@
 
 /* Table Styling */
 
+
+/* Контейнер таблиці з фіксованою висотою та прихованим скролом */
+
+
+/* Контейнер таблиці: чітко під 5 рядків, без стирчання 6-го рядка знизу */
+
 .tableContainer {
-    width: 100%;
+    max-height: 335px;
+    overflow-y: auto;
     overflow-x: auto;
+    border-radius: 12px;
+    position: relative;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.tableContainer::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+.table thead th {
+    position: sticky;
+    top: 0;
+    background-color: #ffffff;
+    z-index: 10;
+    box-shadow: 0 1px 0 #e2e8f0;
 }
 
 .table {
@@ -415,4 +452,12 @@
     .filterSelectBtn {
         width: 100%;
     }
+}
+
+
+/* Додатковий клас для прокручуваного меню вибору періоду */
+
+.periodDropdownMenu {
+    max-height: 240px;
+    overflow-y: auto;
 }
