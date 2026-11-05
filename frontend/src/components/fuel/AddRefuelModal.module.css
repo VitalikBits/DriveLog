@@ -84,7 +84,8 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 22px 20px;
-    margin-bottom: 20px;
+    /* Збільшуємо ніжній відступ всієї сітки полів, щоб під дворядковою помилкою було 35px вільного місця */
+    margin-bottom: 30px;
 }
 
 .fieldGroup {
@@ -92,6 +93,8 @@
     flex-direction: column;
     gap: 6px;
     position: relative;
+    /* Повертаємо компактні відступи, ніякого роздування форми */
+    padding-bottom: 0;
 }
 
 .label {
@@ -325,15 +328,24 @@
 }
 
 
-/* Підпис помилки */
+/* Підпис помилки — виправлено позиціонування та перенос */
+
+
+/* Підпис помилки — чітко під лівим краєм інпуту без налізання */
 
 .errorText {
     position: absolute;
-    bottom: -18px;
-    left: 2px;
+    top: calc(100% + 2px);
+    left: 0;
+    right: 0;
+    display: block;
     font-size: 11px;
     color: #dc3545;
-    white-space: nowrap;
+    line-height: 1.2;
+    white-space: normal;
+    word-break: break-word;
+    text-align: left;
+    z-index: 10;
 }
 
 
@@ -457,7 +469,7 @@
 .divider {
     height: 1px;
     background-color: #f1f3f5;
-    margin: 10px -28px 20px -28px;
+    margin: 0 -28px 20px -28px;
 }
 
 
@@ -496,7 +508,7 @@
     color: #ffffff;
     cursor: pointer;
     transition: background 0.15s ease;
-    box-shadow: 0 2px 8px rgba(139, 26, 43, 0.25);
+    box-shadow: 0 2px 8px rgba(139, 26, 43, .25);
 }
 
 .submitButton:hover {
