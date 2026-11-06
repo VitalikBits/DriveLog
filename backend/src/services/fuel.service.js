@@ -1,0 +1,61 @@
+import { prisma } from '../config/prisma.js';
+
+export class FuelLogError extends Error {
+  constructor(code) { super(code); this.code = code; }
+}
+
+export function serializeFuelLog(log) {
+  return {
+    id: log.id,
+    vehicle_id: log.vehicleId,
+    date: log.date.toISOString().slice(0, 10),
+    mileage: log.mileage,
+    liters: Number(log.liters),
+    price_per_liter: log.pricePerLiter == null ? null : Number(log.pricePerLiter),
+    cost: Number(log.cost),
+    is_full_tank: log.isFullTank,
+    fuel_type: log.fuelType,
+    station: log.station,
+    // T-2.4 will replace this placeholder with full-to-full calculations.
+    consumption_l_per_100km: null,
+    created_at: log.createdAt.toISOString(),
+  };
+}
+
+export async function listFuelLogs(userId, vehicleId) {
+  const vehicle = await prisma.vehicle.findFirst({ where: { id: vehicleId, userId }, select: { id: true } });
+  if (!vehicle) throw new FuelLogError('NOT_FOUND');
+  return prisma.fuelLog.findMany({
+    where: { vehicleId },
+    orderBy: [{ date: 'asc' }, { mileage: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
+  });
+}
+
+export async function createFuelLog(userId, vehicleId, data) {
+  return prisma.$transaction(async tx => {
+    // Atomic conditional update: checks ownership and odometer monotonicity.
+    // Equal mileage is valid. A lower mileage never changes the vehicle.
+    const updated = await tx.vehicle.updateMany({
+      where: { id: vehicleId, userId, currentMileage: { lte: data.mileage } },
+      data: { currentMileage: data.mileage },
+    });
+    if (updated.count !== 1) {
+      const vehicle = await tx.vehicle.findFirst({ where: { id: vehicleId, userId }, select: { currentMileage: true } });
+      if (!vehicle) throw new FuelLogError('NOT_FOUND');
+      throw new FuelLogError('INVALID_MILEAGE');
+    }
+    return tx.fuelLog.create({
+      data: {
+        vehicleId,
+        date: new Date(`${data.date}T00:00:00.000Z`),
+        mileage: data.mileage,
+        liters: data.liters,
+        pricePerLiter: data.price_per_liter ?? null,
+        cost: data.cost,
+        isFullTank: data.is_full_tank,
+        fuelType: data.fuel_type ?? null,
+        station: data.station ?? null,
+      },
+    });
+  });
+}
