@@ -1,3 +1,4 @@
+import { calculateFuelConsumption } from '../utils/fuel-consumption.js';
 import { prisma } from '../config/prisma.js';
 
 export class FuelLogError extends Error {
@@ -16,8 +17,7 @@ export function serializeFuelLog(log) {
     is_full_tank: log.isFullTank,
     fuel_type: log.fuelType,
     station: log.station,
-    // T-2.4 will replace this placeholder with full-to-full calculations.
-    consumption_l_per_100km: null,
+    consumption_l_per_100km: log.consumption_l_per_100km ?? null,
     created_at: log.createdAt.toISOString(),
   };
 }
@@ -25,10 +25,11 @@ export function serializeFuelLog(log) {
 export async function listFuelLogs(userId, vehicleId) {
   const vehicle = await prisma.vehicle.findFirst({ where: { id: vehicleId, userId }, select: { id: true } });
   if (!vehicle) throw new FuelLogError('NOT_FOUND');
-  return prisma.fuelLog.findMany({
+  const logs = await prisma.fuelLog.findMany({
     where: { vehicleId },
     orderBy: [{ date: 'asc' }, { mileage: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
   });
+  return calculateFuelConsumption(logs);
 }
 
 export async function createFuelLog(userId, vehicleId, data) {
