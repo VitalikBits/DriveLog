@@ -28,6 +28,17 @@ export const AddEditVehicleModal: React.FC<AddEditVehicleModalProps> = ({
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [isFuelDropdownOpen, setIsFuelDropdownOpen] = useState(false);
+  
+  const clearError = (field: string) => {
+    if (errors[field]) {
+      setErrors((prev) => ({ ...prev, [field]: '' }));
+    }
+  };
+
+  // Перевірка чи вибрано електромобіль
+  const isElectric = fuelType === 'Електро';
+
   // Синхронізуємо стан форми при відкритті або зміні initialData
   useEffect(() => {
     if (isOpen) {
@@ -52,6 +63,7 @@ export const AddEditVehicleModal: React.FC<AddEditVehicleModalProps> = ({
         setImageUrl('');
       }
       setErrors({});
+      setIsFuelDropdownOpen(false);
     }
   }, [isOpen, isEditMode, initialData]);
 
@@ -68,23 +80,43 @@ export const AddEditVehicleModal: React.FC<AddEditVehicleModalProps> = ({
 
   const validate = () => {
     const newErrors: { [key: string]: string } = {};
+    
     if (!brand.trim()) newErrors.brand = "Введіть марку";
     if (!model.trim()) newErrors.model = "Введіть модель";
+    
     if (!year) {
       newErrors.year = "Введіть рік випуску";
     } else if (isNaN(Number(year)) || Number(year) < 1900 || Number(year) > 2026) {
       newErrors.year = "Введіть коректний рік";
     }
+
     if (!fuelType) newErrors.fuelType = "Оберіть тип пального";
+
+    // Валідація об'єму двигуна / ємності батареї
+    const parsedVolume = Number(engineVolume.replace(',', '.'));
     if (!engineVolume) {
-      newErrors.engineVolume = "Введіть об'єм двигуна";
-    } else if (isNaN(Number(engineVolume.replace(',', '.')))) {
+      newErrors.engineVolume = isElectric ? "Введіть ємність батареї" : "Введіть об'єм двигуна";
+    } else if (isNaN(parsedVolume)) {
       newErrors.engineVolume = "Має бути числом";
+    } else if (parsedVolume < 0) {
+      newErrors.engineVolume = isElectric ? "Ємність не може бути від'ємною" : "Об'єм не може бути від'ємним";
+    } else if (parsedVolume === 0) {
+      newErrors.engineVolume = isElectric ? "Ємність має бути більшою за 0" : "Об'єм має бути більшим за 0";
     }
+
+    // Валідація пробігу
+    const parsedMileage = Number(mileage);
     if (!mileage) {
       newErrors.mileage = "Введіть пробіг";
-    } else if (isNaN(Number(mileage))) {
+    } else if (isNaN(parsedMileage)) {
       newErrors.mileage = "Має бути числом";
+    } else if (parsedMileage < 0) {
+      newErrors.mileage = "Пробіг не може бути від'ємним";
+    } else if (isEditMode && initialData && initialData.mileage !== undefined) {
+      const initialMileageNum = Number(initialData.mileage);
+      if (parsedMileage < initialMileageNum) {
+        newErrors.mileage = `Пробіг < поточного (${initialMileageNum} км)`;
+      }
     }
 
     setErrors(newErrors);
@@ -155,7 +187,7 @@ export const AddEditVehicleModal: React.FC<AddEditVehicleModalProps> = ({
                 value={brand} 
                 onChange={(e) => {
                   setBrand(e.target.value);
-                  if (errors.brand) setErrors({ ...errors, brand: '' });
+                  clearError('brand');
                 }}
                 className={errors.brand ? styles.inputError : ''}
               />
@@ -169,7 +201,7 @@ export const AddEditVehicleModal: React.FC<AddEditVehicleModalProps> = ({
                 value={model} 
                 onChange={(e) => {
                   setModel(e.target.value);
-                  if (errors.model) setErrors({ ...errors, model: '' });
+                  clearError('model');
                 }}
                 className={errors.model ? styles.inputError : ''}
               />
@@ -186,47 +218,69 @@ export const AddEditVehicleModal: React.FC<AddEditVehicleModalProps> = ({
                 value={year} 
                 onChange={(e) => {
                   setYear(e.target.value);
-                  if (errors.year) setErrors({ ...errors, year: '' });
+                  clearError('year');
                 }}
                 className={errors.year ? styles.inputError : ''}
               />
               {errors.year && <span className={styles.errorText}>{errors.year}</span>}
             </div>
+
+            {/* Тип пального у стилі випадаючого меню АЗС */}
             <div className={styles.field}>
-              <label>Тип пального <span>*</span></label>
-              <select 
-                value={fuelType} 
-                onChange={(e) => {
-                  setFuelType(e.target.value);
-                  if (errors.fuelType) setErrors({ ...errors, fuelType: '' });
-                }}
-                className={errors.fuelType ? styles.inputError : ''}
+              <label>
+                Тип пального <span>*</span>
+              </label>
+              <div
+                className={`${styles.customSelectBtn} ${errors.fuelType ? styles.inputError : ''}`}
+                onClick={() => setIsFuelDropdownOpen(!isFuelDropdownOpen)}
               >
-                <option value="">Оберіть тип</option>
-                <option value="Дизель">Дизель</option>
-                <option value="Бензин">Бензин</option>
-                <option value="Електро">Електро</option>
-                <option value="Гібрид">Гібрид</option>
-              </select>
+                <span style={{ color: fuelType ? '#111827' : '#9ca3af' }}>
+                  {fuelType || 'Оберіть тип'}
+                </span>
+                <span className={styles.selectArrow}></span>
+              </div>
+
+              {isFuelDropdownOpen && (
+                <div className={styles.dropdownMenu}>
+                  {['Бензин', 'Дизель', 'Газ / Бензин', 'Електро', 'Гібрид'].map((type) => (
+                    <div
+                      key={type}
+                      className={`${styles.dropdownItem} ${fuelType === type ? styles.dropdownItemActive : ''}`}
+                      onClick={() => {
+                        setFuelType(type);
+                        clearError('fuelType');
+                        setIsFuelDropdownOpen(false);
+                      }}
+                    >
+                      <span>{type}</span>
+                      {fuelType === type && <span className={styles.checkIcon}>✓</span>}
+                    </div>
+                  ))}
+                </div>
+              )}
               {errors.fuelType && <span className={styles.errorText}>{errors.fuelType}</span>}
             </div>
           </div>
 
           <div className={styles.row}>
+            {/* Динамічна зміна лейбла та плейсхолдера для об'єму двигуна / ємності батареї */}
             <div className={styles.field}>
-              <label>Об'єм двигуна, л <span>*</span></label>
+              <label>
+                {isElectric ? "Ємність батареї, кВт·год" : "Об'єм двигуна, л"} <span>*</span>
+              </label>
               <input 
                 type="text" 
-                placeholder="Наприклад, 2.0" 
+                placeholder={isElectric ? "Наприклад, 75" : "Наприклад, 2.0"} 
                 value={engineVolume} 
                 onChange={(e) => {
                   setEngineVolume(e.target.value);
-                  if (errors.engineVolume) setErrors({ ...errors, engineVolume: '' });
+                  clearError('engineVolume');
                 }}
                 className={errors.engineVolume ? styles.inputError : ''}
               />
               {errors.engineVolume && <span className={styles.errorText}>{errors.engineVolume}</span>}
             </div>
+
             <div className={styles.field}>
               <label>Початковий пробіг, км <span>*</span></label>
               <input 
@@ -235,15 +289,13 @@ export const AddEditVehicleModal: React.FC<AddEditVehicleModalProps> = ({
                 value={mileage} 
                 onChange={(e) => {
                   setMileage(e.target.value);
-                  if (errors.mileage) setErrors({ ...errors, mileage: '' });
+                  clearError('mileage');
                 }}
                 className={errors.mileage ? styles.inputError : ''}
               />
               {errors.mileage && <span className={styles.errorText}>{errors.mileage}</span>}
             </div>
           </div>
-
-          <div className={styles.divider} style={{ margin: '4px 0' }} />
 
           <div className={styles.footer}>
             <button type="button" className={styles.cancelBtn} onClick={onClose}>

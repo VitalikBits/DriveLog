@@ -93,21 +93,25 @@
 }
 
 .actionBtn {
-    background: transparent;
-    border: none;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
     cursor: pointer;
     color: #6b7280;
     padding: 6px;
-    border-radius: 6px;
+    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background-color 0.15s;
+    transition: all 0.2s ease;
 }
 
 .actionBtn:hover {
-    background-color: #f3f4f6;
-    color: #111827;
+    background-color: #fdf2f4;
+    /* Світло-рожева заливка */
+    border-color: #8b1a2b;
+    /* Бордовий бордер */
+    color: #8b1a2b;
+    /* Бордовий колір іконки */
 }
 
 .menuContainer {

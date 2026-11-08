@@ -5,8 +5,21 @@ import { VehicleStats } from './VehicleStats';
 import { AddEditVehicleModal } from './AddEditVehicleModal';
 import styles from './GaragePage.module.css';
 
-export const GaragePage: React.FC = () => {
-  const [cars, setCars] = useState<any[]>([
+interface GaragePageProps {
+  cars?: any[];
+  setCars?: React.Dispatch<React.SetStateAction<any[]>>;
+  selectedCarId?: number;
+  setSelectedCarId?: (id: number) => void;
+}
+
+export const GaragePage: React.FC<GaragePageProps> = ({
+  cars: externalCars,
+  setCars: externalSetCars,
+  selectedCarId: externalSelectedId,
+  setSelectedCarId: externalSetSelectedId,
+}) => {
+  // Локальний фолбек, якщо раптом викликається без пропсів
+  const [localCars, setLocalCars] = useState<any[]>([
     {
       id: 1,
       brand: 'Volkswagen',
@@ -20,10 +33,14 @@ export const GaragePage: React.FC = () => {
       isActive: true,
     }
   ]);
+  const [localSelectedId, setLocalSelectedId] = useState<number>(1);
 
-  const [selectedCarId, setSelectedCarId] = useState(1);
+  const cars = externalCars !== undefined ? externalCars : localCars;
+  const setCars = externalSetCars !== undefined ? externalSetCars : setLocalCars;
+  const selectedCarId = externalSelectedId !== undefined ? externalSelectedId : localSelectedId;
+  const setSelectedCarId = externalSetSelectedId !== undefined ? externalSetSelectedId : setLocalSelectedId;
+
   const [isCarDropdownOpen, setIsCarDropdownOpen] = useState(false);
-
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
@@ -33,7 +50,7 @@ export const GaragePage: React.FC = () => {
     const newCar = {
       id: Date.now(),
       ...newCarData,
-      imageUrl: 'https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=600&q=80',
+      imageUrl: newCarData.imageUrl || '', // Якщо фото не вибрано — залишаємо порожнім
       lastUpdated: 'щойно',
       isActive: cars.length === 0,
     };
@@ -135,7 +152,7 @@ export const GaragePage: React.FC = () => {
                   className={styles.carDropdown} 
                   onClick={() => setIsCarDropdownOpen(!isCarDropdownOpen)}
                 >
-                  <span>{currentCar.brand} {currentCar.model}</span>
+                  <span>{currentCar ? `${currentCar.brand || ''} ${currentCar.model || ''}` : 'Виберіть авто'}</span>
                   <ChevronDown size={16} />
                 </button>
 
@@ -163,24 +180,26 @@ export const GaragePage: React.FC = () => {
               </button>
             </div>
 
-            <main className={styles.mainContent}>
-              <VehicleCard 
-                brand={currentCar.brand}
-                model={currentCar.model}
-                year={currentCar.year}
-                fuelType={currentCar.fuelType}
-                engineVolume={currentCar.engineVolume}
-                mileage={currentCar.mileage}
-                imageUrl={currentCar.imageUrl}
-                lastUpdated={currentCar.lastUpdated}
-                isActive={currentCar.isActive}
-                onEdit={() => setIsEditModalOpen(true)}
-                onDelete={() => handleDeleteCar(currentCar.id)}
-                onMakePrimary={() => handleMakePrimary(currentCar.id)}
-              />
-              
-              <VehicleStats fuelType={currentCar.fuelType} />
-            </main>
+            {currentCar && (
+              <main className={styles.mainContent}>
+                <VehicleCard 
+                  brand={currentCar.brand}
+                  model={currentCar.model}
+                  year={currentCar.year}
+                  fuelType={currentCar.fuelType}
+                  engineVolume={currentCar.engineVolume}
+                  mileage={currentCar.mileage}
+                  imageUrl={currentCar.imageUrl}
+                  lastUpdated={currentCar.lastUpdated}
+                  isActive={currentCar.isActive}
+                  onEdit={() => setIsEditModalOpen(true)}
+                  onDelete={() => handleDeleteCar(currentCar.id)}
+                  onMakePrimary={() => handleMakePrimary(currentCar.id)}
+                />
+                
+                <VehicleStats fuelType={currentCar.fuelType} />
+              </main>
+            )}
           </div>
         )}
 
@@ -192,13 +211,15 @@ export const GaragePage: React.FC = () => {
         onSave={handleAddCar} 
       />
 
-      <AddEditVehicleModal 
-        isOpen={isEditModalOpen} 
-        onClose={() => setIsEditModalOpen(false)} 
-        onSave={handleEditCar} 
-        initialData={currentCar}
-        isEditMode={true}
-      />
+      {currentCar && (
+        <AddEditVehicleModal 
+          isOpen={isEditModalOpen} 
+          onClose={() => setIsEditModalOpen(false)} 
+          onSave={handleEditCar} 
+          initialData={currentCar}
+          isEditMode={true}
+        />
+      )}
     </div>
   );
 };
