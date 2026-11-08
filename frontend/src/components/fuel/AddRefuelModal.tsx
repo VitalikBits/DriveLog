@@ -100,7 +100,7 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
   isOpen,
   onClose,
   onAddRefuel,
-  maxCurrentMileage = 0,
+  maxCurrentMileage: _maxCurrentMileage = 0,
   initialCarName,
   refuelList = [],
 }) => {

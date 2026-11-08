@@ -5,18 +5,35 @@ import styles from './Sidebar.module.css';
 
 interface SidebarProps {
   activeTab?: string;
+  onTabChange?: (tab: 'garage' | 'fuel' | 'service' | 'reports' | 'settings') => void;
   onLogout?: () => void;
+  userName?: string;
+  userEmail?: string;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ activeTab = 'garage', onLogout }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ 
+  activeTab = 'garage', 
+  onTabChange, 
+  onLogout,
+  userName = 'Вікторія',
+  userEmail = 'viktoriya@example.com'
+}) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   
-  // Динамічний стан даних користувача
+  // Локальний стан для редагування профілю всередині модалки
   const [userData, setUserData] = useState({
-    name: 'Вікторія',
-    email: 'viktoriya@example.com'
+    name: userName,
+    email: userEmail
   });
+
+  // Оновлюємо локальний стан, якщо пропси зверху змінилися
+  useEffect(() => {
+    setUserData({
+      name: userName || 'Вікторія',
+      email: userEmail || 'viktoriya@example.com'
+    });
+  }, [userName, userEmail]);
 
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -57,23 +74,42 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab = 'garage', onLogout
         </div>
 
         <nav className={styles.navMenu}>
-          <button className={`${styles.navItem} ${activeTab === 'garage' ? styles.active : ''}`}>
+          <button 
+            className={`${styles.navItem} ${activeTab === 'garage' ? styles.active : ''}`}
+            onClick={() => onTabChange?.('garage')}
+          >
             <Home size={18} />
             <span>Гараж</span>
           </button>
-          <button className={`${styles.navItem} ${activeTab === 'fuel' ? styles.active : ''}`}>
+          
+          <button 
+            className={`${styles.navItem} ${activeTab === 'fuel' ? styles.active : ''}`}
+            onClick={() => onTabChange?.('fuel')}
+          >
             <Fuel size={18} />
             <span>Заправки</span>
           </button>
-          <button className={`${styles.navItem} ${activeTab === 'service' ? styles.active : ''}`}>
+          
+          <button 
+            className={`${styles.navItem} ${activeTab === 'service' ? styles.active : ''}`}
+            onClick={() => onTabChange?.('service')}
+          >
             <Wrench size={18} />
             <span>Сервіс</span>
           </button>
-          <button className={`${styles.navItem} ${activeTab === 'reports' ? styles.active : ''}`}>
+          
+          <button 
+            className={`${styles.navItem} ${activeTab === 'reports' ? styles.active : ''}`}
+            onClick={() => onTabChange?.('reports')}
+          >
             <BarChart2 size={18} />
             <span>Звіти</span>
           </button>
-          <button className={`${styles.navItem} ${activeTab === 'settings' ? styles.active : ''}`}>
+          
+          <button 
+            className={`${styles.navItem} ${activeTab === 'settings' ? styles.active : ''}`}
+            onClick={() => onTabChange?.('settings')}
+          >
             <Settings size={18} />
             <span>Налаштування</span>
           </button>

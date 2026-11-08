@@ -4,10 +4,20 @@ import styles from './VehicleStats.module.css';
 
 interface VehicleStatsProps {
   fuelType?: string;
+  refuelsCount?: number; // Кількість заправок для перевірки
 }
 
-export const VehicleStats: React.FC<VehicleStatsProps> = ({ fuelType = 'Дизель' }) => {
-  const isElectric = fuelType.toLowerCase().includes('електро') || fuelType.toLowerCase().includes('ev');
+export const VehicleStats: React.FC<VehicleStatsProps> = ({ fuelType = 'Дизель', refuelsCount = 0 }) => {
+  const isElectric = fuelType.toLowerCase().includes('електро') || fuelType.toLowerCase().includes('ev') || fuelType === 'ELECTRIC';
+
+  const monthNamesGenitive = [
+    "у січні", "у лютому", "у березні", "у квітні", 
+    "у травні", "у червні", "у липні", "у серпні", 
+    "у вересні", "у жовтні", "у листопаді", "у грудні"
+  ];
+  const currentMonthName = monthNamesGenitive[new Date().getMonth()];
+
+  const hasData = refuelsCount > 0;
 
   return (
     <div className={styles.statsContainer}>
@@ -18,10 +28,10 @@ export const VehicleStats: React.FC<VehicleStatsProps> = ({ fuelType = 'Дизе
         </div>
         <div className={styles.statBody}>
           <div className={styles.statValue}>
-            {isElectric ? '16.5 кВт·год / 100 км' : '7.8 л / 100 км'}
+            {hasData ? (isElectric ? '16.5 кВт·год / 100 км' : '7.8 л / 100 км') : '—'}
           </div>
           <div className={styles.statSubtext}>
-            {isElectric ? 'Зарядка 2 дні тому' : 'Заправка 3 дні тому'}
+            {hasData ? (isElectric ? 'Зарядка 2 дні тому' : 'Заправка 3 дні тому') : 'Немає даних'}
           </div>
         </div>
       </div>
@@ -32,9 +42,9 @@ export const VehicleStats: React.FC<VehicleStatsProps> = ({ fuelType = 'Дизе
           <span className={styles.statLabel}>До наступного ТО</span>
         </div>
         <div className={styles.statBody}>
-          <div className={styles.statValue}>3 200 км</div>
+          <div className={styles.statValue}>{hasData ? '3 200 км' : '—'}</div>
           <div className={styles.statSubtextGreen}>
-            {isElectric ? 'Рекомендовано: Перевірка гальм' : 'Рекомендовано: Заміна мастила'}
+            {hasData ? (isElectric ? 'Рекомендовано: Перевірка гальм' : 'Рекомендовано: Заміна мастила') : 'Немає даних'}
           </div>
         </div>
       </div>
@@ -42,12 +52,12 @@ export const VehicleStats: React.FC<VehicleStatsProps> = ({ fuelType = 'Дизе
       <div className={styles.statCard}>
         <div className={styles.statHeader}>
           <Wallet size={15} className={styles.iconRed} />
-          <span className={styles.statLabel}>Витрати у Жовтні</span>
+          <span className={styles.statLabel}>Витрати {currentMonthName}</span>
         </div>
         <div className={styles.statBody}>
-          <div className={styles.statValue}>4 850 грн</div>
+          <div className={styles.statValue}>{hasData ? '4 850 грн' : '—'}</div>
           <div className={styles.statSubtext}>
-            {isElectric ? 'Енергія: 2 400 грн • Сервіс: 2 450 грн' : 'Паливо: 3 200 грн • Сервіс: 1 650 грн'}
+            {hasData ? (isElectric ? 'Енергія: 2 400 грн • Сервіс: 2 450 грн' : 'Паливо: 3 200 грн • Сервіс: 1 650 грн') : 'Немає даних'}
           </div>
         </div>
       </div>

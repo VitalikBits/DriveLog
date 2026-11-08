@@ -2,9 +2,10 @@ import { useState } from 'react';
 
 interface RegisterFormProps {
   onSwitchToLogin: () => void;
+  onRegisterSuccess: () => void; // Додали пропс для переходу в додаток
 }
 
-export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
+export default function RegisterForm({ onSwitchToLogin, onRegisterSuccess }: RegisterFormProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   
@@ -67,16 +68,16 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
 
     if (!isValid) return;
 
-    // Імітація завантаження
+    // Імітація завантаження та перехід у додаток
     setIsLoading(true);
     setTimeout(() => {
       setIsLoading(false);
-      alert('Реєстрація успішна!');
+      onRegisterSuccess(); // Викликаємо перехід у додаток
     }, 1200);
   };
 
   return (
-    <div className="login-card">
+    <div className="login-card register-card">
       <h2>Створити акаунт</h2>
       <p className="login-subtitle">Відстежуйте кожну заправку, сервіс та кілометр</p>
       

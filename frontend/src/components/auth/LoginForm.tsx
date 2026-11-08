@@ -2,9 +2,10 @@ import { useState } from 'react';
 
 interface LoginFormProps {
   onSwitchToRegister: () => void;
+  onLoginSuccess: () => void; // Додали пропс для переходу в додаток
 }
 
-export default function LoginForm({ onSwitchToRegister }: LoginFormProps) {
+export default function LoginForm({ onSwitchToRegister, onLoginSuccess }: LoginFormProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -46,11 +47,11 @@ export default function LoginForm({ onSwitchToRegister }: LoginFormProps) {
 
     if (!isValid) return;
 
-    // Імітація завантаження
+    // Імітація завантаження та перехід у додаток
     setIsLoading(true);
     setTimeout(() => {
       setIsLoading(false);
-      alert('Успішний вхід!');
+      onLoginSuccess(); // Викликаємо перехід на сторінку Гаража
     }, 1200);
   };
 
