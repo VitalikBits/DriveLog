@@ -25,23 +25,18 @@ export function requireAuth(req, res, next) {
 
 export function protectCookieMutation(req, res, next) {
   const origin = req.get('origin');
-  const fetchSite = req.get('sec-fetch-site');
 
-  // Дозволяємо лише запити з відомих frontend-адрес.
-  if (origin) {
-    if (!env.FRONTEND_ORIGIN.includes(origin)) {
-      return res.status(403).json({
-        error: {
-          code: 'FORBIDDEN',
-          message: 'Origin not allowed'
-        }
-      });
-    }
-
-    return next();
+  if (origin && origin !== env.FRONTEND_ORIGIN) {
+    return res.status(403).json({
+      error: {
+        code: 'FORBIDDEN',
+        message: 'Origin not allowed'
+      }
+    });
   }
 
-  // Якщо Origin відсутній, перевіряємо Fetch Metadata.
+  const fetchSite = req.get('sec-fetch-site');
+
   if (fetchSite === 'cross-site') {
     return res.status(403).json({
       error: {

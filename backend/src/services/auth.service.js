@@ -9,7 +9,7 @@ const cookieName = 'drivelog_refresh';
 const cookieOptions = {
   httpOnly: true,
   secure: env.NODE_ENV === 'production',
-  sameSite: env.NODE_ENV === 'production' ? 'none' : 'lax',
+  sameSite: 'lax',
   path: '/api/auth'
 };
 
