@@ -18,18 +18,18 @@ interface FuelPageProps {
 
 export const FuelPage: React.FC<FuelPageProps> = ({ cars = [] }) => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedPeriod, setSelectedPeriod] = useState('За весь час');
+  const [selectedPeriod, _setSelectedPeriod] = useState('За весь час');
 
   const [selectedCarId, setSelectedCarId] = useState<number>(cars.length > 0 ? cars[0].id : 0);
   const selectedCar = cars.find(c => c.id === selectedCarId) || cars[0];
 
   const [isCarDropdownOpen, setIsCarDropdownOpen] = useState(false);
-  const [isPeriodDropdownOpen, setIsPeriodDropdownOpen] = useState(false);
-  const [isMonthPickerOpen, setIsMonthPickerOpen] = useState(false);
-  const [isYearDropdownOpen, setIsYearDropdownOpen] = useState(false);
+  const [_isPeriodDropdownOpen, _setIsPeriodDropdownOpen] = useState(false);
+  const [_isMonthPickerOpen, _setIsMonthPickerOpen] = useState(false);
+  const [_isYearDropdownOpen, _setIsYearDropdownOpen] = useState(false);
 
   const currentYear = new Date().getFullYear();
-  const [pickerYear, setPickerYear] = useState(currentYear);
+  const [_pickerYear, _setPickerYear] = useState(currentYear);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const rawFuelType = selectedCar ? (selectedCar.fuelType || selectedCar.fuel_type || '') : '';
