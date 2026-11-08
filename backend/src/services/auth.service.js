@@ -5,7 +5,14 @@ import { prisma } from '../config/prisma.js';
 import { env } from '../config/env.js';
 
 const cookieName = 'drivelog_refresh';
-const cookieOptions = { httpOnly: true, secure: env.NODE_ENV === 'production', sameSite: 'lax', path: '/api/auth' };
+
+const cookieOptions = {
+  httpOnly: true,
+  secure: env.NODE_ENV === 'production',
+  sameSite: env.NODE_ENV === 'production' ? 'none' : 'lax',
+  path: '/api/auth'
+};
+
 const cookieMaxAge = env.REFRESH_TOKEN_TTL_DAYS * 86400 * 1000;
 export const userJson = user => ({ id: user.id, name: user.name, email: user.email, avatar_url: user.avatarUrl, created_at: user.createdAt.toISOString() });
 const tokensJson = access_token => ({ access_token, token_type: 'Bearer', expires_in: env.ACCESS_TOKEN_TTL_SECONDS });

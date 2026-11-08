@@ -22,22 +22,35 @@ export function requireAuth(req, res, next) {
 }
 
 // Reject cross-origin browser requests that could carry the refresh cookie.
-export function protectCookieMutation(req, res, next) {
 
+export function protectCookieMutation(req, res, next) {
   const origin = req.get('origin');
-  
-  if (origin && origin !== env.FRONTEND_ORIGIN) return res.status(403).json(
-    { 
-      error: { code: 'FORBIDDEN', message: 'Origin not allowed' }
-    }
-  );
   const fetchSite = req.get('sec-fetch-site');
 
-  if (fetchSite === 'cross-site') return res.status(403).json(
-    {
-      error: { code: 'FORBIDDEN', message: 'Cross-site request blocked' } 
+  // Дозволяємо лише запити з відомих frontend-адрес.
+  if (origin) {
+    if (!env.FRONTEND_ORIGIN.includes(origin)) {
+      return res.status(403).json({
+        error: {
+          code: 'FORBIDDEN',
+          message: 'Origin not allowed'
+        }
+      });
     }
-  );
+
+    return next();
+  }
+
+  // Якщо Origin відсутній, перевіряємо Fetch Metadata.
+  if (fetchSite === 'cross-site') {
+    return res.status(403).json({
+      error: {
+        code: 'FORBIDDEN',
+        message: 'Cross-site request blocked'
+      }
+    });
+  }
 
   next();
 }
+
