@@ -206,6 +206,15 @@ export default function App() {
     setIsLoggedIn(true);
   };
 
+  const handleUpdateProfile = async (data: {
+    name: string;
+    email: string;
+    avatar_url?: string | null;
+  }): Promise<void> => {
+    const updatedUser = await authService.updateProfile(data);
+    setUser(updatedUser);
+  };
+
   const handleLogout = async () => {
     try {
       await authService.logout();
@@ -321,7 +330,11 @@ export default function App() {
         onTabChange={(tab) => setActiveTab(tab)}
         userName={user?.name || 'Користувач'}
         userEmail={user?.email || ''}
+        userCreatedAt={user?.created_at}
+        userAvatarUrl={user?.avatar_url}
+        carsCount={cars.length}
         onLogout={handleLogout}
+        onUpdateProfile={handleUpdateProfile}
       />
 
       <div className="main-scroll-container" style={{ flex: 1, overflowY: 'auto' }}>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, User, Mail, Car, Save, Camera } from 'lucide-react';
+import { X, User, Mail, Car, Save, Camera, MonitorCog } from 'lucide-react';
 import styles from './ProfileModal.module.css';
 
 interface ProfileModalProps {
@@ -8,9 +8,15 @@ interface ProfileModalProps {
   currentUser: {
     name: string;
     email: string;
+    avatar_url?: string | null;
   };
-  onSave: (updatedUser: { name: string; email: string }) => void;
+  onSave: (updatedUser: {
+    name: string;
+    email: string;
+    avatar_url?: string | null;
+  }) => Promise<void>;
   carsCount?: number; // Динамічна кількість автомобілів у гаражі
+  userCreatedAt?: string;
 }
 
 export const ProfileModal: React.FC<ProfileModalProps> = ({
@@ -18,6 +24,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   onClose,
   currentUser,
   onSave,
+  userCreatedAt,
   carsCount = 0,
 }) => {
   const [name, setName] = useState(currentUser.name);
@@ -26,13 +33,36 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   const [nameError, setNameError] = useState('');
   const [emailError, setEmailError] = useState('');
   const [isSaved, setIsSaved] = useState(false);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
 
   useEffect(() => {
     setName(currentUser.name);
     setEmail(currentUser.email);
     setNameError('');
     setEmailError('');
+    setAvatarPreview(null);
+    setAvatarFile(null);
   }, [currentUser, isOpen]);
+
+  const getCarsLabel = (count: number): string => {
+    const lastTwoDigits = count % 100;
+    const lastDigit = count % 10;
+
+    if (lastTwoDigits >= 11 && lastTwoDigits <= 14) {
+      return 'автомобілів';
+    }
+
+    if (lastDigit === 1) {
+      return 'автомобіль';
+    }
+
+    if (lastDigit >= 2 && lastDigit <= 4) {
+      return 'автомобілі';
+    }
+
+    return 'автомобілів';
+  };
 
   if (!isOpen) return null;
 
@@ -43,6 +73,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
     if (!name.trim()) {
       setNameError("Будь ласка, вкажіть ім'я");
+      isValid = false;
+    } else if (name.trim().length > 50) {
+      setNameError("Ім'я не може перевищувати 50 символів");
       isValid = false;
     }
 
@@ -57,24 +90,119 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     return isValid;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
 
-    onSave({ name: name.trim(), email: email.trim() });
+    if (!validate() || isSaved) return;
 
-    setIsSaved(true);
-    setTimeout(() => {
-      setIsSaved(false);
-      onClose();
-    }, 1000);
-  };
+    try {
+      let avatarUrl = currentUser.avatar_url ?? null;
 
-  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      // Тут буде логіка завантаження аватара на бекенд
+      if (avatarFile) {
+        const formData = new FormData();
+
+        formData.append('file', avatarFile);
+        formData.append('upload_preset', 'drivelog_vehicles');
+
+        const response = await fetch(
+          'https://api.cloudinary.com/v1_1/fhhwadav/image/upload',
+          {
+            method: 'POST',
+            body: formData,
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error('Не вдалося завантажити фотографію');
+        }
+
+        const result = await response.json();
+
+        if (
+          typeof result.secure_url !== 'string' ||
+          !result.secure_url.startsWith('https://res.cloudinary.com/')
+        ) {
+          throw new Error('Cloudinary повернув некоректне посилання');
+        }
+
+        avatarUrl = result.secure_url;
+      }
+
+      await onSave({
+        name: name.trim(),
+        email: email.trim(),
+        avatar_url: avatarUrl,
+      });
+
+      setIsSaved(true);
+
+      setTimeout(() => {
+        setIsSaved(false);
+        onClose();
+      }, 1000);
+    } catch (error) {
+      console.error('Помилка оновлення профілю:', error);
+      alert('Не вдалося зберегти зміни профілю. Спробуйте ще раз.');
     }
   };
+
+
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    const allowedTypes = [
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      alert('Дозволені формати фото: JPG, PNG, WebP.');
+      e.target.value = '';
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Максимальний розмір фотографії — 5 МБ.');
+      e.target.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setAvatarPreview(reader.result);
+      }
+    };
+
+    reader.onerror = () => {
+      alert('Не вдалося прочитати фотографію.');
+    };
+
+    setAvatarFile(file);
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const registrationDate = userCreatedAt
+    ? new Date(userCreatedAt)
+    : null;
+
+  const registrationMonth =
+    registrationDate && !Number.isNaN(registrationDate.getTime())
+      ? new Intl.DateTimeFormat('uk-UA', {
+        month: 'long',
+        year: 'numeric',
+      }).format(registrationDate)
+      : 'Немає даних';
+
+  const formattedRegistrationMonth =
+    registrationMonth.charAt(0).toUpperCase() +
+    registrationMonth.slice(1);
 
   const displayName = name.trim() || 'Користувач';
   const avatarLetter = displayName.charAt(0).toUpperCase() || 'U';
@@ -92,7 +220,20 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         <div className={styles.profileCard}>
           <div className={styles.avatarWrapper}>
             <div className={styles.avatarLarge}>
-              {avatarLetter}
+              {avatarPreview || currentUser.avatar_url ? (
+                <img
+                  src={avatarPreview || currentUser.avatar_url || ''}
+                  alt="Аватар користувача"
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    borderRadius: '50%',
+                  }}
+                />
+              ) : (
+                avatarLetter
+              )}
             </div>
             <label className={styles.avatarUploadBtn} title="Змінити фото">
               <Camera size={14} />
@@ -100,7 +241,12 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             </label>
           </div>
           <div className={styles.profileBadgeInfo}>
-            <span className={styles.profileBadgeName}>{displayName}</span>
+            <span
+              className={styles.profileBadgeName}
+              title={displayName}
+            >
+              {displayName}
+            </span>
             <span className={styles.profileBadgeRole}>Власник авто</span>
           </div>
         </div>
@@ -148,7 +294,19 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               <Car size={18} className={styles.statIcon} />
               <div className={styles.statTextGroup}>
                 <span className={styles.statTitle}>Авто у гаражі</span>
-                <span className={styles.statValue}>{carsCount} {carsCount === 1 ? 'автомобіль' : 'автомобілів'}</span>
+                <span className={styles.statValue}>
+                  {carsCount} {getCarsLabel(carsCount)}
+                </span>
+              </div>
+            </div>
+
+            <div className={styles.statItem}>
+              <MonitorCog size={18} className={styles.statIcon} />
+              <div className={styles.statTextGroup}>
+                <span className={styles.statTitle}>В DriveLog</span>
+                <span className={styles.statValue}>
+                  {formattedRegistrationMonth}
+                </span>
               </div>
             </div>
           </div>

@@ -14,9 +14,19 @@ export const authService = {
     return response.data;
   },
 
-  // Отримання поточного користувача (за токеном)
+  // Отримання поточного користувача
   async getMe(): Promise<User> {
     const response = await apiClient.get<User>('/auth/me');
+    return response.data;
+  },
+
+  // Оновлення профілю
+  async updateProfile(data: {
+    name?: string;
+    email?: string;
+    avatar_url?: string | null;
+  }): Promise<User> {
+    const response = await apiClient.patch<User>('/auth/me', data);
     return response.data;
   },
 
