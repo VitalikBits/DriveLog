@@ -1,8 +1,11 @@
 import { useState } from 'react';
+import authService from '../../services/authService';
+
+import type { User } from '../../types/auth.types';
 
 interface LoginFormProps {
   onSwitchToRegister: () => void;
-  onLoginSuccess: () => void; // Додали пропс для переходу в додаток
+  onLoginSuccess: (userData: User) => void;
 }
 
 export default function LoginForm({ onSwitchToRegister, onLoginSuccess }: LoginFormProps) {
@@ -10,13 +13,13 @@ export default function LoginForm({ onSwitchToRegister, onLoginSuccess }: LoginF
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  
+
   const [emailError, setEmailError] = useState('');
   const [passwordError, setPasswordError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     let isValid = true;
 
     setEmailError('');
@@ -47,12 +50,31 @@ export default function LoginForm({ onSwitchToRegister, onLoginSuccess }: LoginF
 
     if (!isValid) return;
 
-    // Імітація завантаження та перехід у додаток
     setIsLoading(true);
-    setTimeout(() => {
+    try {
+      const result = await authService.login({ email, password });
+
+      localStorage.setItem(
+        'access_token',
+        result.tokens.access_token
+      );
+
+      onLoginSuccess(result.user);
+    } catch (error: any) {
+      console.error('Login error:', error);
+
+      const status = error.response?.status;
+
+      if (status === 401) {
+        setPasswordError('Неправильна електронна пошта або пароль');
+      } else if (status === 400 || status === 422) {
+        setPasswordError('Перевірте правильність введених даних');
+      } else {
+        setPasswordError('Не вдалося увійти. Спробуйте пізніше');
+      }
+    } finally {
       setIsLoading(false);
-      onLoginSuccess(); // Викликаємо перехід на сторінку Гаража
-    }, 1200);
+    }
   };
 
   return (
@@ -63,9 +85,9 @@ export default function LoginForm({ onSwitchToRegister, onLoginSuccess }: LoginF
       <form onSubmit={handleSubmit} noValidate>
         <div className="input-group">
           <label>Електронна пошта <span className="required-star">*</span></label>
-          <input 
-            type="text" 
-            placeholder="name@example.com" 
+          <input
+            type="text"
+            placeholder="name@example.com"
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
@@ -78,13 +100,13 @@ export default function LoginForm({ onSwitchToRegister, onLoginSuccess }: LoginF
             {emailError && <span className="field-error">{emailError}</span>}
           </div>
         </div>
-        
+
         <div className="input-group">
           <label>Пароль <span className="required-star">*</span></label>
           <div className="password-wrapper">
-            <input 
-              type={showPassword ? "text" : "password"} 
-              placeholder="••••••••" 
+            <input
+              type={showPassword ? "text" : "password"}
+              placeholder="••••••••"
               value={password}
               onChange={(e) => {
                 setPassword(e.target.value);
@@ -93,9 +115,9 @@ export default function LoginForm({ onSwitchToRegister, onLoginSuccess }: LoginF
               className={passwordError ? 'error-field' : ''}
               disabled={isLoading}
             />
-            <button 
-              type="button" 
-              className="eye-btn" 
+            <button
+              type="button"
+              className="eye-btn"
               onClick={() => setShowPassword(!showPassword)}
               disabled={isLoading}
             >
@@ -106,7 +128,7 @@ export default function LoginForm({ onSwitchToRegister, onLoginSuccess }: LoginF
             {passwordError && <span className="field-error">{passwordError}</span>}
           </div>
         </div>
-        
+
         <button type="submit" className="submit-btn" disabled={isLoading}>
           {isLoading ? <span className="spinner-icon"></span> : 'Увійти'}
         </button>

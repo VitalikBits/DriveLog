@@ -1,15 +1,20 @@
-import React, { useState } from 'react';
+import type { VehicleInput } from '../../types/vehicle.types';
+import React, { useState, useEffect } from 'react';
 import { ChevronDown, Plus, Check, Fuel, Wrench, BarChart2, Car } from 'lucide-react';
 import { VehicleCard } from './VehicleCard';
 import { VehicleStats } from './VehicleStats';
 import { AddEditVehicleModal } from './AddEditVehicleModal';
+import { vehicleService } from '../../services/vehicleService';
+import { fuelService } from '../../services/fuelService'; // <--- Імпортуємо сервіс заправок
 import styles from './GaragePage.module.css';
 
 interface GaragePageProps {
   cars?: any[];
   setCars?: React.Dispatch<React.SetStateAction<any[]>>;
-  selectedCarId?: number;
-  setSelectedCarId?: (id: number) => void;
+  selectedCarId?: string | null;
+  setSelectedCarId?: React.Dispatch<React.SetStateAction<string | null>>;
+  primaryCarId: string | null;
+  setPrimaryCarId: React.Dispatch<React.SetStateAction<string | null>>;
 }
 
 export const GaragePage: React.FC<GaragePageProps> = ({
@@ -17,23 +22,14 @@ export const GaragePage: React.FC<GaragePageProps> = ({
   setCars: externalSetCars,
   selectedCarId: externalSelectedId,
   setSelectedCarId: externalSetSelectedId,
+  primaryCarId,
+  setPrimaryCarId,
 }) => {
-  // Локальний фолбек, якщо раптом викликається без пропсів
-  const [localCars, setLocalCars] = useState<any[]>([
-    {
-      id: 1,
-      brand: 'Volkswagen',
-      model: 'Passat B8',
-      year: 2020,
-      fuelType: 'Бензин',
-      engineVolume: '2',
-      mileage: '65432',
-      imageUrl: 'https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=600&q=80',
-      lastUpdated: 'щойно',
-      isActive: true,
-    }
-  ]);
-  const [localSelectedId, setLocalSelectedId] = useState<number>(1);
+  const [localCars, setLocalCars] = useState<any[]>([]);
+  const [localSelectedId, setLocalSelectedId] = useState<any>(null);
+
+  // Стан для заправок поточного авто, щоб виводити реальну статистику
+  const [carRefuels, setCarRefuels] = useState<any[]>([]);
 
   const cars = externalCars !== undefined ? externalCars : localCars;
   const setCars = externalSetCars !== undefined ? externalSetCars : setLocalCars;
@@ -44,44 +40,208 @@ export const GaragePage: React.FC<GaragePageProps> = ({
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
-  const currentCar = cars.find(c => c.id === selectedCarId) || cars[0];
+  // Завантаження автомобілів з бекенду при монтуванні сторінки
 
-  const handleAddCar = (newCarData: any) => {
-    const newCar = {
-      id: Date.now(),
-      ...newCarData,
-      imageUrl: newCarData.imageUrl || '', // Якщо фото не вибрано — залишаємо порожнім
-      lastUpdated: 'щойно',
-      isActive: cars.length === 0,
+
+  // Завантаження заправок для обраного автомобіля (для статистики)
+  useEffect(() => {
+    if (!selectedCarId) {
+      setCarRefuels([]);
+      return;
+    }
+
+    const fetchRefuelsForStats = async () => {
+      try {
+        const logs = await fuelService.getFuelLogs(String(selectedCarId));
+        setCarRefuels(logs);
+      } catch (error) {
+        console.error('Помилка при завантаженні заправок для статистики:', error);
+        setCarRefuels([]);
+      }
     };
-    setCars([...cars, newCar]);
-    setSelectedCarId(newCar.id);
+
+    fetchRefuelsForStats();
+  }, [selectedCarId]);
+
+  const currentCar = cars.find(c => String(c.id) === String(selectedCarId)) || cars[0];
+
+  // Розрахунок статистики на основі реальних заправок
+  const refuelsCount = carRefuels.length;
+
+  const currentMonthIdx = new Date().getMonth();
+  const currentYear = new Date().getFullYear();
+
+
+  // Сума витрат на пальне за поточний місяць
+  const totalSpentThisMonth = carRefuels.reduce((sum, item) => {
+    if (!item.date) return sum;
+
+    // API повертає дату у форматі YYYY-MM-DD
+    const [year, month] = item.date.slice(0, 10).split('-').map(Number);
+
+    if (year === currentYear && month === currentMonthIdx + 1) {
+      return sum + Number(item.cost || 0);
+    }
+
+    return sum;
+  }, 0);
+
+
+
+  // Сортування заправок від найновішої до найстарішої
+  const sortedRefuels = [...carRefuels].sort((a, b) => {
+    return b.date.localeCompare(a.date);
+  });
+
+  const lastRefuel = sortedRefuels.length > 0 ? sortedRefuels[0] : null;
+
+  const isElectricCar = currentCar?.fuel_type === 'ELECTRIC';
+
+  const lastRefuelInfo = lastRefuel
+    ? `${Number(lastRefuel.liters).toLocaleString('uk-UA')} ${isElectricCar ? 'кВт·год' : 'л'} • ${Number(lastRefuel.cost).toLocaleString('uk-UA')} грн`
+    : undefined;
+
+
+
+  const handleAddCar = async (newCarData: any) => {
+    const fuelTypeMap: Record<string, VehicleInput['fuel_type']> = {
+      'Бензин': 'PETROL',
+      'Дизель': 'DIESEL',
+      'Газ / Бензин': 'LPG',
+      'Електро': 'ELECTRIC',
+      'Гібрид': 'HYBRID',
+    };
+
+
+    const payload: VehicleInput = {
+      brand: newCarData.brand.trim(),
+      model: newCarData.model.trim(),
+      year: Number(newCarData.year),
+      fuel_type: fuelTypeMap[newCarData.fuelType],
+      engine_volume: Number(
+        String(newCarData.engineVolume).replace(',', '.')
+      ),
+      initial_mileage: Number(newCarData.mileage),
+
+      // Постійне посилання на фотографію з Cloudinary
+      photo_url: newCarData.imageUrl || null,
+    };
+
+
+    const createdCar = await vehicleService.createVehicle(payload);
+
+    const updatedCars = [...cars, createdCar];
+
+    setCars(updatedCars);
+    setSelectedCarId(String(createdCar.id));
   };
 
-  const handleEditCar = (updatedData: any) => {
-    setCars(cars.map(c => c.id === selectedCarId ? { ...c, ...updatedData } : c));
-  };
 
-  const handleDeleteCar = (id: number) => {
-    const updated = cars.filter(c => c.id !== id);
-    setCars(updated);
-    if (updated.length > 0) {
-      setSelectedCarId(updated[0].id);
+  const handleEditCar = async (updatedData: any) => {
+    if (!selectedCarId) {
+      throw new Error('Автомобіль не вибрано');
+    }
+
+    const fuelTypes: Record<string, string> = {
+      'Бензин': 'PETROL',
+      'Дизель': 'DIESEL',
+      'Газ / Бензин': 'LPG',
+      'Електро': 'ELECTRIC',
+      'Гібрид': 'HYBRID',
+    };
+
+
+    const requestData = {
+      brand: updatedData.brand,
+      model: updatedData.model,
+      year: Number(updatedData.year),
+      fuel_type: fuelTypes[updatedData.fuelType],
+      engine_volume: Number(
+        String(updatedData.engineVolume).replace(',', '.')
+      ),
+
+      // Зберігаємо нову або вже наявну фотографію
+      photo_url: updatedData.imageUrl || null,
+    };
+
+
+    try {
+      const updatedCar = await vehicleService.updateVehicle(
+        String(selectedCarId),
+        requestData as any
+      );
+
+      setCars(prevCars =>
+        prevCars.map(car =>
+          String(car.id) === String(selectedCarId)
+            ? updatedCar
+            : car
+        )
+      );
+    } catch (error) {
+      console.error('Помилка при оновленні автомобіля:', error);
+      throw error;
     }
   };
 
-  const handleMakePrimary = (carId: number) => {
-    setCars(cars.map(car => ({
-      ...car,
-      isActive: car.id === carId
-    })));
-    setSelectedCarId(carId);
+
+  const handleDeleteCar = async (id: string | number) => {
+    const carId = String(id);
+
+    const carToDelete = cars.find(
+      car => String(car.id) === carId
+    );
+
+    if (!carToDelete) return;
+
+    const confirmed = window.confirm(
+      `Ви впевнені, що хочете видалити ${carToDelete.brand} ${carToDelete.model}?\n\n` +
+      'Ця дія може призвести до втрати пов’язаних даних автомобіля.'
+    );
+
+    if (!confirmed) return;
+
+    try {
+      await vehicleService.deleteVehicle(carId);
+
+      const updatedCars = cars.filter(
+        car => String(car.id) !== carId
+      );
+
+      setCars(updatedCars);
+
+      // Змінюємо вибране авто, тільки якщо видалили саме його
+      if (String(selectedCarId) === carId) {
+        setSelectedCarId(
+          updatedCars.length > 0
+            ? String(updatedCars[0].id)
+            : null
+        );
+      }
+
+      // Якщо видалили основне авто, прибираємо його статус
+      if (String(primaryCarId) === carId) {
+        setPrimaryCarId(null);
+      }
+
+    } catch (error) {
+      console.error('Помилка при видаленні автомобіля:', error);
+
+      window.alert(
+        'Не вдалося видалити автомобіль. Спробуйте ще раз.'
+      );
+    }
   };
+
+  const handleMakePrimary = (carId: string | number) => {
+    setPrimaryCarId(String(carId));
+  };
+
 
   return (
     <div className={styles.pageContainer}>
       <div className={styles.contentWrapper}>
-        
+
         {cars.length === 0 ? (
           /* СТАН 1: ПУСТИЙ ГАРАЖ */
           <div className={styles.emptyContainer}>
@@ -148,8 +308,8 @@ export const GaragePage: React.FC<GaragePageProps> = ({
 
             <div className={styles.topBar}>
               <div className={styles.dropdownContainer}>
-                <button 
-                  className={styles.carDropdown} 
+                <button
+                  className={styles.carDropdown}
                   onClick={() => setIsCarDropdownOpen(!isCarDropdownOpen)}
                 >
                   <span>{currentCar ? `${currentCar.brand || ''} ${currentCar.model || ''}` : 'Виберіть авто'}</span>
@@ -159,7 +319,7 @@ export const GaragePage: React.FC<GaragePageProps> = ({
                 {isCarDropdownOpen && (
                   <div className={styles.carDropdownMenu}>
                     {cars.map(car => (
-                      <div 
+                      <div
                         key={car.id}
                         className={car.id === selectedCarId ? styles.carDropdownItemActive : styles.carDropdownItem}
                         onClick={() => {
@@ -182,22 +342,32 @@ export const GaragePage: React.FC<GaragePageProps> = ({
 
             {currentCar && (
               <main className={styles.mainContent}>
-                <VehicleCard 
+
+
+                <VehicleCard
                   brand={currentCar.brand}
                   model={currentCar.model}
                   year={currentCar.year}
-                  fuelType={currentCar.fuelType}
-                  engineVolume={currentCar.engineVolume}
-                  mileage={currentCar.mileage}
-                  imageUrl={currentCar.imageUrl}
-                  lastUpdated={currentCar.lastUpdated}
-                  isActive={currentCar.isActive}
+                  fuelType={currentCar.fuel_type}
+                  engineVolume={currentCar.engine_volume ?? 0}
+                  mileage={currentCar.current_mileage}
+                  imageUrl={currentCar.photo_url ?? undefined}
+                  lastUpdated={currentCar.updated_at}
+                  isPrimary={String(currentCar.id) === String(primaryCarId)}
                   onEdit={() => setIsEditModalOpen(true)}
                   onDelete={() => handleDeleteCar(currentCar.id)}
                   onMakePrimary={() => handleMakePrimary(currentCar.id)}
                 />
-                
-                <VehicleStats fuelType={currentCar.fuelType} />
+
+
+
+                {/* Передаємо реальні дані в блок статистики */}
+                <VehicleStats
+                  fuelType={currentCar.fuel_type}
+                  refuelsCount={refuelsCount}
+                  totalSpentThisMonth={totalSpentThisMonth > 0 ? totalSpentThisMonth : undefined}
+                  lastRefuelInfo={lastRefuelInfo}
+                />
               </main>
             )}
           </div>
@@ -205,17 +375,17 @@ export const GaragePage: React.FC<GaragePageProps> = ({
 
       </div>
 
-      <AddEditVehicleModal 
-        isOpen={isAddModalOpen} 
-        onClose={() => setIsAddModalOpen(false)} 
-        onSave={handleAddCar} 
+      <AddEditVehicleModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onSave={handleAddCar}
       />
 
       {currentCar && (
-        <AddEditVehicleModal 
-          isOpen={isEditModalOpen} 
-          onClose={() => setIsEditModalOpen(false)} 
-          onSave={handleEditCar} 
+        <AddEditVehicleModal
+          isOpen={isEditModalOpen}
+          onClose={() => setIsEditModalOpen(false)}
+          onSave={handleEditCar}
           initialData={currentCar}
           isEditMode={true}
         />

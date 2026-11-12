@@ -1,48 +1,246 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import LoginForm from './components/auth/LoginForm';
 import RegisterForm from './components/auth/RegisterForm';
 import { GaragePage } from './components/garage/GaragePage';
 import { FuelPage } from './components/fuel/FuelPage';
 import { Sidebar } from './components/layout/Sidebar';
 import './App.css';
+import { authService } from './services/authService';
+import { vehicleService } from './services/vehicleService';
+import type { User } from './types/auth.types';
 
 export default function App() {
   const [isLogin, setIsLogin] = useState(true);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [activeTab, setActiveTab] = useState<'garage' | 'fuel' | 'service' | 'reports' | 'settings'>('garage');
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+  type Tab = 'garage' | 'fuel' | 'service' | 'reports' | 'settings';
 
-  // Динамічний стан користувача
-  const [user, setUser] = useState<{ name: string; email: string }>({
-    name: 'Гість',
-    email: '',
+  const [activeTab, setActiveTab] = useState<Tab>(() => {
+    const savedTab = sessionStorage.getItem('activeTab');
+
+    if (
+      savedTab === 'garage' ||
+      savedTab === 'fuel' ||
+      savedTab === 'service' ||
+      savedTab === 'reports' ||
+      savedTab === 'settings'
+    ) {
+      return savedTab;
+    }
+
+    return 'garage';
   });
 
+  useEffect(() => {
+    sessionStorage.setItem('activeTab', activeTab);
+  }, [activeTab]);
+
+  // Динамічний стан користувача
+  const [user, setUser] = useState<User | null>(null);
   // Порожній гараж для новозареєстрованого користувача
   const [cars, setCars] = useState<any[]>([]);
-  const [selectedCarId, setSelectedCarId] = useState<number>(0);
-
-  const handleLoginSuccess = (userData?: { name?: string; email?: string }) => {
-    if (userData) {
-      setUser({
-        name: userData.name || userData.email?.split('@')[0] || 'Користувач',
-        email: userData.email || '',
-      });
-    }
-    setIsLoggedIn(true);
+  const refreshCars = async () => {
+    const updatedCars = await vehicleService.getVehicles();
+    setCars(updatedCars);
   };
+  const [selectedCarId, setSelectedCarId] = useState<string | null>(null);
+  const [primaryCarId, setPrimaryCarId] = useState<string | null>(null);
 
-  const handleRegisterSuccess = (userData?: { name?: string; email?: string }) => {
-    if (userData) {
-      setUser({
-        name: userData.name || userData.email?.split('@')[0] || 'Користувач',
-        email: userData.email || '',
-      });
+  const [areCarPreferencesLoaded, setAreCarPreferencesLoaded] =
+    useState(false);
+
+  useEffect(() => {
+    if (!isLoggedIn || !user?.id || !areCarPreferencesLoaded) return;
+
+    const key = `selectedCarId_${user.id}`;
+
+    if (selectedCarId !== null) {
+      localStorage.setItem(key, selectedCarId);
+    } else {
+      localStorage.removeItem(key);
     }
-    // Для нового користувача гараж порожній
+  }, [selectedCarId, user?.id, isLoggedIn, areCarPreferencesLoaded]);
+
+  useEffect(() => {
+    if (!isLoggedIn || !user?.id || !areCarPreferencesLoaded) return;
+
+    const key = `primaryCarId_${user.id}`;
+
+    if (primaryCarId !== null) {
+      localStorage.setItem(key, primaryCarId);
+    } else {
+      localStorage.removeItem(key);
+    }
+  }, [primaryCarId, user?.id, isLoggedIn, areCarPreferencesLoaded]);
+
+  const [isLoadingCars, setIsLoadingCars] = useState(true);
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      // Прибираємо недійсний токен
+      localStorage.removeItem('access_token');
+
+      // Очищаємо дані поточної сесії
+      setAreCarPreferencesLoaded(false);
+      setIsLoggedIn(false);
+      setCars([]);
+      setSelectedCarId(null);
+      setPrimaryCarId(null);
+      setUser(null);
+
+      // Повертаємо користувача на сторінку входу
+      sessionStorage.removeItem('activeTab');
+      setActiveTab('garage');
+      setIsLogin(true);
+    };
+
+    window.addEventListener('auth:session-expired', handleSessionExpired);
+
+    return () => {
+      window.removeEventListener('auth:session-expired', handleSessionExpired);
+    };
+  }, []);
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      const token = localStorage.getItem('access_token');
+
+      if (!token) {
+        setIsCheckingAuth(false);
+        return;
+      }
+
+      try {
+        const currentUser = await authService.getMe();
+
+        setUser(currentUser);
+
+        setIsLoggedIn(true);
+      } catch (error) {
+        console.error('Не вдалося відновити сесію:', error);
+        localStorage.removeItem('access_token');
+        setIsLoggedIn(false);
+      } finally {
+        setIsCheckingAuth(false);
+      }
+    };
+
+    checkAuth();
+  }, []);
+
+  useEffect(() => {
+    if (!isLoggedIn || !user?.id) {
+      setIsLoadingCars(false);
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadCars = async () => {
+      setIsLoadingCars(true);
+      setAreCarPreferencesLoaded(false);
+
+      try {
+        const data = await vehicleService.getVehicles();
+
+        if (cancelled) return;
+
+        const savedSelectedId = localStorage.getItem(
+          `selectedCarId_${user.id}`
+        );
+
+        const savedPrimaryId = localStorage.getItem(
+          `primaryCarId_${user.id}`
+        );
+
+        const validSelectedId =
+          savedSelectedId &&
+            data.some(car => String(car.id) === savedSelectedId)
+            ? savedSelectedId
+            : data.length > 0
+              ? String(data[0].id)
+              : null;
+
+        const validPrimaryId =
+          savedPrimaryId &&
+            data.some(car => String(car.id) === savedPrimaryId)
+            ? savedPrimaryId
+            : null;
+
+        setCars(data);
+        setSelectedCarId(validSelectedId);
+        setPrimaryCarId(validPrimaryId);
+        setAreCarPreferencesLoaded(true);
+      } catch (error) {
+        if (!cancelled) {
+          console.error('Помилка завантаження автомобілів:', error);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoadingCars(false);
+        }
+      }
+    };
+
+    loadCars();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isLoggedIn, user?.id]);
+
+  const handleLoginSuccess = (userData: User) => {
+    setAreCarPreferencesLoaded(false);
     setCars([]);
-    setSelectedCarId(0);
+    setSelectedCarId(null);
+    setPrimaryCarId(null);
+    setUser(userData);
     setIsLoggedIn(true);
   };
+
+  const handleRegisterSuccess = (userData: User) => {
+    setAreCarPreferencesLoaded(false);
+    setCars([]);
+    setSelectedCarId(null);
+    setPrimaryCarId(null);
+    setUser(userData);
+    setIsLoggedIn(true);
+  };
+
+  const handleLogout = async () => {
+    try {
+      await authService.logout();
+    } catch (error) {
+      console.error('Помилка виходу з акаунта:', error);
+    } finally {
+      localStorage.removeItem('access_token');
+      sessionStorage.removeItem('activeTab');
+
+      setAreCarPreferencesLoaded(false);
+      setIsLoggedIn(false);
+      setCars([]);
+      setSelectedCarId(null);
+      setPrimaryCarId(null);
+      setUser(null);
+
+      setIsLogin(true);
+      setActiveTab('garage');
+    }
+  };
+
+  if (isCheckingAuth) {
+    return (
+      <div style={{
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: '100vh',
+        fontSize: '16px',
+        color: '#800000',
+      }}>
+        Перевірка авторизації...
+      </div>
+    );
+  }
 
   if (!isLoggedIn) {
     return (
@@ -57,7 +255,7 @@ export default function App() {
             <div className="badge">
               <span>🚗</span> Система обліку авто
             </div>
-            
+
             <h1 className="sidebar-title">
               Контроль витрат вашого авто<br />
               в одному місці
@@ -101,13 +299,13 @@ export default function App() {
 
         <div className="auth-main">
           {isLogin ? (
-            <LoginForm 
-              onSwitchToRegister={() => setIsLogin(false)} 
+            <LoginForm
+              onSwitchToRegister={() => setIsLogin(false)}
               onLoginSuccess={handleLoginSuccess}
             />
           ) : (
-            <RegisterForm 
-              onSwitchToLogin={() => setIsLogin(true)} 
+            <RegisterForm
+              onSwitchToLogin={() => setIsLogin(true)}
               onRegisterSuccess={handleRegisterSuccess}
             />
           )}
@@ -118,29 +316,34 @@ export default function App() {
 
   return (
     <div style={{ display: 'flex', height: '100vh', width: '100vw', backgroundColor: '#faf9fa', overflow: 'hidden' }}>
-      <Sidebar 
+      <Sidebar
         activeTab={activeTab}
         onTabChange={(tab) => setActiveTab(tab)}
-        userName={user.name}
-        userEmail={user.email}
-        onLogout={() => {
-          setIsLoggedIn(false);
-          setIsLogin(true);
-          setActiveTab('garage');
-        }} 
+        userName={user?.name || 'Користувач'}
+        userEmail={user?.email || ''}
+        onLogout={handleLogout}
       />
 
-      <div style={{ flex: 1, overflowY: 'auto' }}>
+      <div className="main-scroll-container" style={{ flex: 1, overflowY: 'auto' }}>
         {activeTab === 'garage' && (
-          <GaragePage 
-            cars={cars} 
-            setCars={setCars} 
-            selectedCarId={selectedCarId} 
-            setSelectedCarId={setSelectedCarId} 
+          <GaragePage
+            cars={cars}
+            setCars={setCars}
+            selectedCarId={selectedCarId}
+            setSelectedCarId={setSelectedCarId}
+            primaryCarId={primaryCarId}
+            setPrimaryCarId={setPrimaryCarId}
           />
         )}
         {activeTab === 'fuel' && (
-          <FuelPage cars={cars} />
+          isLoadingCars
+            ? <div style={{ padding: '40px' }}>Завантаження автомобілів...</div>
+            : <FuelPage
+              cars={cars}
+              selectedCarId={selectedCarId}
+              setSelectedCarId={setSelectedCarId}
+              onCarsUpdated={refreshCars}
+            />
         )}
         {activeTab === 'service' && <div style={{ padding: '40px' }}><h2>Сервіс</h2></div>}
         {activeTab === 'reports' && <div style={{ padding: '40px' }}><h2>Звіти</h2></div>}

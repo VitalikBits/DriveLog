@@ -4,15 +4,26 @@ import styles from './VehicleStats.module.css';
 
 interface VehicleStatsProps {
   fuelType?: string;
-  refuelsCount?: number; // Кількість заправок для перевірки
+  refuelsCount?: number;
+  totalSpentThisMonth?: number;
+  lastRefuelInfo?: string;
+  averageConsumption?: string; // Реальна середня витрата, якщо розраховується
+  nextServiceMileage?: string; // Інформація про наступне ТО з бекенда
 }
 
-export const VehicleStats: React.FC<VehicleStatsProps> = ({ fuelType = 'Дизель', refuelsCount = 0 }) => {
+export const VehicleStats: React.FC<VehicleStatsProps> = ({
+  fuelType = 'Дизель',
+  refuelsCount = 0,
+  totalSpentThisMonth = 0,
+  lastRefuelInfo,
+  averageConsumption,
+  nextServiceMileage
+}) => {
   const isElectric = fuelType.toLowerCase().includes('електро') || fuelType.toLowerCase().includes('ev') || fuelType === 'ELECTRIC';
 
   const monthNamesGenitive = [
-    "у січні", "у лютому", "у березні", "у квітні", 
-    "у травні", "у червні", "у липні", "у серпні", 
+    "у січні", "у лютому", "у березні", "у квітні",
+    "у травні", "у червні", "у липні", "у серпні",
     "у вересні", "у жовтні", "у листопаді", "у грудні"
   ];
   const currentMonthName = monthNamesGenitive[new Date().getMonth()];
@@ -21,6 +32,7 @@ export const VehicleStats: React.FC<VehicleStatsProps> = ({ fuelType = 'Дизе
 
   return (
     <div className={styles.statsContainer}>
+      {/* 1. Останнє заправляння / заряджання */}
       <div className={styles.statCard}>
         <div className={styles.statHeader}>
           {isElectric ? <Zap size={15} className={styles.iconRed} /> : <Fuel size={15} className={styles.iconRed} />}
@@ -28,36 +40,44 @@ export const VehicleStats: React.FC<VehicleStatsProps> = ({ fuelType = 'Дизе
         </div>
         <div className={styles.statBody}>
           <div className={styles.statValue}>
-            {hasData ? (isElectric ? '16.5 кВт·год / 100 км' : '7.8 л / 100 км') : '—'}
+            {lastRefuelInfo || averageConsumption || '—'}
           </div>
           <div className={styles.statSubtext}>
-            {hasData ? (isElectric ? 'Зарядка 2 дні тому' : 'Заправка 3 дні тому') : 'Немає даних'}
+            {hasData
+              ? (isElectric ? 'Згідно з історією зарядок' : 'Згідно з історією заправок')
+              : 'Немає даних'}
           </div>
         </div>
       </div>
 
+      {/* 2. До наступного ТО */}
       <div className={styles.statCard}>
         <div className={styles.statHeader}>
           <Wrench size={15} className={styles.iconRed} />
           <span className={styles.statLabel}>До наступного ТО</span>
         </div>
         <div className={styles.statBody}>
-          <div className={styles.statValue}>{hasData ? '3 200 км' : '—'}</div>
+          <div className={styles.statValue}>
+            {hasData ? (nextServiceMileage || '—') : '—'}
+          </div>
           <div className={styles.statSubtextGreen}>
-            {hasData ? (isElectric ? 'Рекомендовано: Перевірка гальм' : 'Рекомендовано: Заміна мастила') : 'Немає даних'}
+            {hasData ? 'Дані обслуговування' : 'Немає даних'}
           </div>
         </div>
       </div>
 
+      {/* 3. Витрати за місяць */}
       <div className={styles.statCard}>
         <div className={styles.statHeader}>
           <Wallet size={15} className={styles.iconRed} />
           <span className={styles.statLabel}>Витрати {currentMonthName}</span>
         </div>
         <div className={styles.statBody}>
-          <div className={styles.statValue}>{hasData ? '4 850 грн' : '—'}</div>
+          <div className={styles.statValue}>
+            {hasData ? `${totalSpentThisMonth.toLocaleString('uk-UA')} грн` : '—'}
+          </div>
           <div className={styles.statSubtext}>
-            {hasData ? (isElectric ? 'Енергія: 2 400 грн • Сервіс: 2 450 грн' : 'Паливо: 3 200 грн • Сервіс: 1 650 грн') : 'Немає даних'}
+            {hasData ? (isElectric ? 'Витрати на енергію' : 'Витрати на пальне') : 'Немає даних'}
           </div>
         </div>
       </div>

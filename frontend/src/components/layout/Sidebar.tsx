@@ -9,29 +9,29 @@ interface SidebarProps {
   onLogout?: () => void;
   userName?: string;
   userEmail?: string;
+  carsCount?: number; // Пропс для реальної кількості машин
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ 
   activeTab = 'garage', 
   onTabChange, 
   onLogout,
-  userName = 'Вікторія',
-  userEmail = 'viktoriya@example.com'
+  userName = '',
+  userEmail = '',
+  carsCount = 0
 }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   
-  // Локальний стан для редагування профілю всередині модалки
   const [userData, setUserData] = useState({
     name: userName,
     email: userEmail
   });
 
-  // Оновлюємо локальний стан, якщо пропси зверху змінилися
   useEffect(() => {
     setUserData({
-      name: userName || 'Вікторія',
-      email: userEmail || 'viktoriya@example.com'
+      name: userName,
+      email: userEmail
     });
   }, [userName, userEmail]);
 
@@ -64,6 +64,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const handleSaveProfile = (updatedUser: { name: string; email: string }) => {
     setUserData(updatedUser);
   };
+
+  const displayName = userData.name.trim() || 'Користувач';
+  const displayEmail = userData.email.trim() || 'Введіть пошту';
+  const avatarLetter = displayName.charAt(0).toUpperCase() || 'U';
 
   return (
     <>
@@ -137,11 +141,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
             title="Клікніть для керування акаунтом"
           >
             <div className={styles.avatar}>
-              {userData.name.charAt(0).toUpperCase() || 'В'}
+              {avatarLetter}
             </div>
             <div className={styles.userInfo}>
-              <span className={styles.userName}>{userData.name}</span>
-              <span className={styles.userEmail}>{userData.email}</span>
+              <span className={styles.userName}>{displayName}</span>
+              <span className={styles.userEmail}>{displayEmail}</span>
             </div>
           </div>
         </div>
@@ -153,6 +157,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         onClose={() => setIsProfileOpen(false)}
         currentUser={userData}
         onSave={handleSaveProfile}
+        carsCount={carsCount}
       />
     </>
   );

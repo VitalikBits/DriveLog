@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import styles from './AddRefuelModal.module.css';
 
 export interface RefuelData {
+  vehicleId: string;
   date: string;
   station: string;
   fuelType: string;
@@ -12,20 +13,32 @@ export interface RefuelData {
   isFullTank: boolean;
 }
 
+
+interface CarOption {
+  id: number | string;
+  brand?: string;
+  model?: string;
+  name?: string;
+  fuelType?: string;
+  fuel_type?: string;
+  current_mileage?: number;
+  initial_mileage?: number;
+}
+
+
 interface AddRefuelModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onAddRefuel: (data: RefuelData) => void;
+  onAddRefuel: (data: RefuelData) => Promise<void>;
   maxCurrentMileage?: number;
   initialCarName?: string;
   refuelList?: RefuelData[];
+  cars?: CarOption[]; // Приймаємо реальні машини з гаража
+  onVehicleChange?: (vehicleId: string) => void;
+  isHistoryLoading?: boolean;
+  historyLoadError?: boolean;
+  historyVehicleId?: string | null;
 }
-
-const userCars = [
-  { name: 'Volkswagen Passat B8', fuel_type: 'PETROL' },
-  { name: 'Audi A6 C8', fuel_type: 'DIESEL' },
-  { name: 'Tesla Model 3', fuel_type: 'ELECTRIC' },
-];
 
 const popularStations = [
   'ОККО', 'WOG', 'UKRNAFTA', 'UPG', 'SOCAR', 'AMIC',
@@ -103,6 +116,11 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
   maxCurrentMileage: _maxCurrentMileage = 0,
   initialCarName,
   refuelList = [],
+  cars = [],
+  onVehicleChange,
+  isHistoryLoading = false,
+  historyLoadError = false,
+  historyVehicleId = null,
 }) => {
   const getTodayFormatted = () => {
     const today = new Date();
@@ -112,9 +130,17 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
     return `${dd}.${mm}.${yyyy}`;
   };
 
-  const getActiveCar = () => initialCarName || userCars[0].name;
+  const userCars = cars.length > 0 ? cars : [
+    { id: 1, name: initialCarName || 'Мій автомобіль', fuel_type: 'PETROL' }
+  ];
 
-  const [car, setCar] = useState(getActiveCar());
+  const getActiveCarName = () => {
+    if (initialCarName) return initialCarName;
+    const first = userCars[0];
+    return first.name || `${first.brand || ''} ${first.model || ''}`.trim() || 'Автомобіль';
+  };
+
+  const [car, setCar] = useState(getActiveCarName());
   const [dateStr, setDateStr] = useState(getTodayFormatted());
   const [station, setStation] = useState('');
   const [fuelType, setFuelType] = useState('');
@@ -134,14 +160,45 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
 
   const [currCalendarDate, setCurrCalendarDate] = useState(new Date());
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  const [isSaving, setIsSaving] = useState(false);
+  // Порівнюємо розрахункову та введену суму з точністю до копійок
+  const volumeNum = Number(volume);
+  const priceNum = Number(price);
+  const totalSumNum = Number(totalSum);
 
-  const selectedCarObj = userCars.find(c => c.name === car);
-  const isElectric = selectedCarObj?.fuel_type === 'ELECTRIC';
+  const calculatedCents = Math.round(volumeNum * priceNum * 100);
+  const enteredCents = Math.round(totalSumNum * 100);
+
+  const hasSumDifference =
+    volume.trim() !== '' &&
+    price.trim() !== '' &&
+    totalSum.trim() !== '' &&
+    Number.isFinite(volumeNum) &&
+    Number.isFinite(priceNum) &&
+    Number.isFinite(totalSumNum) &&
+    volumeNum > 0 &&
+    priceNum > 0 &&
+    totalSumNum > 0 &&
+    calculatedCents !== enteredCents;
+
+  const formatMoney = (cents: number) =>
+    (cents / 100).toLocaleString('uk-UA', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+
+  const selectedCarObj = userCars.find(c => {
+    const name = c.name || `${c.brand || ''} ${c.model || ''}`.trim();
+    return name === car;
+  });
+
+
+
+  const carFuelType = selectedCarObj ? (selectedCarObj.fuelType || selectedCarObj.fuel_type || '') : '';
+  const isElectric = carFuelType.toLowerCase().includes('електро') || carFuelType.toLowerCase().includes('ev') || carFuelType === 'ELECTRIC';
 
   const resetForm = () => {
-    const activeCarName = initialCarName || userCars[0].name;
-
-    setCar(activeCarName);
+    setCar(getActiveCarName());
     setDateStr(getTodayFormatted());
     setStation('');
     setFuelType('');
@@ -166,7 +223,6 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
     }
   }, [isOpen, initialCarName]);
 
-  // Автоматичне підтягування ціни та очищення помилки ціни
   useEffect(() => {
     if (!isElectric && station.trim() && fuelType) {
       const matchedStationKey = Object.keys(stationPricesMap).find(
@@ -174,7 +230,7 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
       );
       if (matchedStationKey && stationPricesMap[matchedStationKey][fuelType]) {
         setPrice(stationPricesMap[matchedStationKey][fuelType]);
-        clearFieldError('price'); // Автоматично знімаємо помилку з поля ціни
+        clearFieldError('price');
       }
     } else if (isElectric && fuelType) {
       if (fuelType.includes('DC') || fuelType.includes('CHAdeMO')) {
@@ -182,7 +238,7 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
       } else {
         setPrice('11.00');
       }
-      clearFieldError('price'); // Автоматично знімаємо помилку з поля ціни
+      clearFieldError('price');
     }
   }, [station, fuelType, isElectric]);
 
@@ -203,6 +259,8 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
   if (!isOpen) return null;
 
   const handleClose = () => {
+    if (isSaving) return;
+
     resetForm();
     onClose();
   };
@@ -214,9 +272,9 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
   };
 
   const handleStepValue = (
-    value: string, 
-    setter: (val: string) => void, 
-    step: number, 
+    value: string,
+    setter: (val: string) => void,
+    step: number,
     fieldName: string
   ) => {
     const current = parseFloat(value) || 0;
@@ -278,85 +336,206 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
       newErrors.fuelType = isElectric ? "Оберіть тип зарядки" : "Оберіть тип пального";
     }
 
+
+    // Перевірка об'єму пального
     if (!volume.trim()) {
       newErrors.volume = "Поле не може бути порожнім";
     } else {
-      const volNum = parseFloat(volume);
-      if (isNaN(volNum) || volNum <= 0) {
+      const volNum = Number(volume);
+
+      if (!Number.isFinite(volNum)) {
+        newErrors.volume = "Введіть коректне число";
+      } else if (volNum < 0) {
+        newErrors.volume = "Значення не може бути від'ємним";
+      } else if (volNum === 0) {
         newErrors.volume = "Має бути більше за 0";
       }
     }
 
+    // Перевірка ціни за літр
     if (!price.trim()) {
       newErrors.price = "Поле не може бути порожнім";
     } else {
-      const priceNum = parseFloat(price);
-      if (isNaN(priceNum) || priceNum <= 0) {
+      const priceNum = Number(price);
+
+      if (!Number.isFinite(priceNum)) {
+        newErrors.price = "Введіть коректне число";
+      } else if (priceNum < 0) {
+        newErrors.price = "Значення не може бути від'ємним";
+      } else if (priceNum === 0) {
         newErrors.price = "Має бути більше за 0";
       }
     }
 
+    // Перевірка загальної суми
     if (!totalSum.trim()) {
       newErrors.totalSum = "Поле не може бути порожнім";
     } else {
-      const sumNum = parseFloat(totalSum);
-      if (isNaN(sumNum) || sumNum <= 0) {
+      const sumNum = Number(totalSum);
+
+      if (!Number.isFinite(sumNum)) {
+        newErrors.totalSum = "Введіть коректне число";
+      } else if (sumNum < 0) {
+        newErrors.totalSum = "Значення не може бути від'ємним";
+      } else if (sumNum === 0) {
         newErrors.totalSum = "Має бути більше за 0";
       }
     }
 
+    // Перевірка пробігу
     if (!mileage.trim()) {
       newErrors.mileage = "Поле не може бути порожнім";
     } else {
-      const mileageNum = parseFloat(mileage);
-      if (isNaN(mileageNum) || mileageNum <= 0) {
+      const mileageNum = Number(mileage);
+
+
+      if (!Number.isFinite(mileageNum)) {
+        newErrors.mileage = "Введіть коректне число";
+      } else if (mileageNum < 0) {
+        newErrors.mileage = "Значення не може бути від'ємним";
+      } else if (mileageNum === 0) {
         newErrors.mileage = "Має бути більше за 0";
+      } else if (!Number.isInteger(mileageNum)) {
+        newErrors.mileage = "Пробіг має бути цілим числом";
       } else {
-        const sortedRefuels = [...refuelList].map(item => ({
-          ...item,
-          parsedDate: parseDateStr(item.date),
-          numMileage: parseFloat(item.mileage.replace(/\s/g, '')) || 0
-        })).sort((a, b) => a.parsedDate.getTime() - b.parsedDate.getTime());
+
+
+        const initialMileage = selectedCarObj?.initial_mileage;
+
+        if (
+          initialMileage !== undefined &&
+          mileageNum < initialMileage
+        ) {
+          newErrors.mileage =
+            `Пробіг не може бути меншим за початковий (${initialMileage.toLocaleString('uk-UA')} км)`;
+        }
+
+        const sortedRefuels = refuelList
+          .filter(item => item.vehicleId === String(selectedCarObj?.id))
+          .map(item => ({
+            ...item,
+            parsedDate: parseDateStr(item.date),
+            numMileage: parseFloat(String(item.mileage).replace(/\s/g, '')) || 0
+          }))
+          .sort((a, b) => a.parsedDate.getTime() - b.parsedDate.getTime());
 
         const previousRecords = sortedRefuels.filter(item => item.parsedDate <= parsedTargetDate);
+
         if (previousRecords.length > 0) {
           const prev = previousRecords[previousRecords.length - 1];
+
           if (mileageNum <= prev.numMileage) {
-            newErrors.mileage = `Має бути більшим за пробіг попередньої дати (${prev.numMileage.toLocaleString('uk-UA')} км)`;
+            newErrors.mileage =
+              `Має бути більшим за пробіг попередньої дати (${prev.numMileage.toLocaleString('uk-UA')} км)`;
           }
         }
 
         const nextRecords = sortedRefuels.filter(item => item.parsedDate > parsedTargetDate);
+
         if (nextRecords.length > 0) {
           const next = nextRecords[0];
+
           if (mileageNum >= next.numMileage) {
-            newErrors.mileage = `Має бути меншим за пробіг наступної дати (${next.numMileage.toLocaleString('uk-UA')} км)`;
+            newErrors.mileage =
+              `Має бути меншим за пробіг наступної дати (${next.numMileage.toLocaleString('uk-UA')} км)`;
           }
         }
       }
     }
+
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+
+
+  const handleSubmit = async (e: React.FormEvent) => {
+
     e.preventDefault();
+
+    if (isSaving) return;
+
+
+    if (!selectedCarObj || historyVehicleId !== String(selectedCarObj.id)) {
+      setErrors(prev => ({
+        ...prev,
+        submit: 'Зачекайте, поки оновиться історія вибраного автомобіля.'
+      }));
+      return;
+    }
+
+
+    if (isHistoryLoading || historyLoadError) {
+      setErrors(prev => ({
+        ...prev,
+        submit: historyLoadError
+          ? 'Не вдалося завантажити історію заправок. Закрийте форму та спробуйте ще раз.'
+          : 'Зачекайте, поки завантажиться історія заправок.'
+      }));
+      return;
+    }
+
     if (!validate()) return;
 
-    onAddRefuel({
-      date: dateStr,
-      station: station.trim(),
-      fuelType,
-      volume,
-      price,
-      totalSum,
-      mileage,
-      isFullTank,
+    // Додаткове підтвердження, якщо сума відрізняється
+    if (hasSumDifference) {
+      const sumConfirmed = window.confirm(
+        'Сума відрізняється від розрахункової!\n\n' +
+        `Розрахункова сума: ${formatMoney(calculatedCents)} грн\n` +
+        `Введена сума: ${formatMoney(enteredCents)} грн\n` +
+        `Різниця: ${formatMoney(Math.abs(calculatedCents - enteredCents))} грн\n\n` +
+        'Можливо, застосовано знижку або бонуси.\n\n' +
+        'Ви впевнені, що хочете продовжити збереження?'
+      );
+
+      if (!sumConfirmed) return;
+    }
+
+
+    const confirmed = window.confirm(
+      `Ви впевнені, що хочете зберегти цю ${isElectric ? 'зарядку' : 'заправку'}?\n\n` +
+      'Після збереження запис неможливо буде редагувати або видалити.'
+    );
+
+    if (!confirmed) return;
+
+
+    setIsSaving(true);
+    setErrors(prev => {
+      const next = { ...prev };
+      delete next.submit;
+      return next;
     });
 
-    handleClose();
+    try {
+      await onAddRefuel({
+        vehicleId: String(selectedCarObj?.id),
+        date: dateStr,
+        station: station.trim(),
+        fuelType,
+        volume,
+        price,
+        totalSum,
+        mileage,
+        isFullTank,
+      });
+
+      resetForm();
+      onClose();
+    } catch (error) {
+      console.error('Помилка збереження заправки:', error);
+
+      setErrors(prev => ({
+        ...prev,
+        submit: 'Не вдалося підтвердити збереження. Перевірте історію перед повторною спробою.',
+      }));
+    } finally {
+      setIsSaving(false);
+    }
   };
+
+
 
   const monthNames = [
     'Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень',
@@ -388,13 +567,19 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
         <div
           key={day}
           className={`${styles.calendarDayCell} ${isActive ? styles.calendarDayActive : ''} ${isFuture ? styles.calendarDayDisabled : ''}`}
+
           onClick={() => {
             if (!isFuture) {
               setDateStr(formattedCell);
               setIsCalendarOpen(false);
-              clearFieldError('date');
+              setErrors(prev => ({
+                ...prev,
+                date: '',
+                mileage: ''
+              }));
             }
           }}
+
         >
           {day}
         </div>
@@ -419,7 +604,7 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
               <label className={styles.label}>
                 Автомобіль <span className={styles.required}>*</span>
               </label>
-              <div 
+              <div
                 className={styles.customSelectBtn}
                 onClick={() => setIsCarDropdownOpen(!isCarDropdownOpen)}
               >
@@ -429,22 +614,27 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
 
               {isCarDropdownOpen && (
                 <div className={styles.dropdownMenu}>
-                  {userCars.map((carObj) => (
-                    <div
-                      key={carObj.name}
-                      className={`${styles.dropdownItem} ${car === carObj.name ? styles.dropdownItemActive : ''}`}
-                      onClick={() => {
-                        setCar(carObj.name);
-                        setFuelType('');
-                        setStation('');
-                        setPrice('');
-                        setIsCarDropdownOpen(false);
-                      }}
-                    >
-                      <span>{carObj.name}</span>
-                      {car === carObj.name && <span className={styles.checkIcon}>✓</span>}
-                    </div>
-                  ))}
+                  {userCars.map((carObj) => {
+                    const carName = carObj.name || `${carObj.brand || ''} ${carObj.model || ''}`.trim();
+                    return (
+                      <div
+                        key={carObj.id || carName}
+                        className={`${styles.dropdownItem} ${car === carName ? styles.dropdownItemActive : ''}`}
+                        onClick={() => {
+                          setCar(carName);
+                          onVehicleChange?.(String(carObj.id));
+                          setFuelType('');
+                          setStation('');
+                          setPrice('');
+                          setIsCarDropdownOpen(false);
+                        }}
+
+                      >
+                        <span>{carName}</span>
+                        {car === carName && <span className={styles.checkIcon}>✓</span>}
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -460,10 +650,16 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
                   placeholder="ДД.ММ.РРРР"
                   className={`${styles.input} ${styles.dateInput} ${errors.date ? styles.inputError : ''}`}
                   value={dateStr}
+
                   onChange={(e) => {
                     setDateStr(e.target.value);
-                    clearFieldError('date');
+                    setErrors(prev => ({
+                      ...prev,
+                      date: '',
+                      mileage: ''
+                    }));
                   }}
+
                 />
                 <span className={styles.calendarIconBtn}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -503,15 +699,15 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
                       </div>
 
                       {isMonthSelectOpen && (
-                        <div 
-                          className={styles.dropdownMenu} 
-                          style={{ 
-                            position: 'absolute', 
-                            top: 'calc(100% + 4px)', 
-                            left: 0, 
-                            width: '140px', 
+                        <div
+                          className={styles.dropdownMenu}
+                          style={{
+                            position: 'absolute',
+                            top: 'calc(100% + 4px)',
+                            left: 0,
+                            width: '140px',
                             zIndex: 120,
-                            maxHeight: '160px', 
+                            maxHeight: '160px',
                             overflowY: 'auto',
                             scrollbarWidth: 'none'
                           }}
@@ -561,15 +757,15 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
                       </div>
 
                       {isYearSelectOpen && (
-                        <div 
-                          className={styles.dropdownMenu} 
-                          style={{ 
-                            position: 'absolute', 
-                            top: 'calc(100% + 4px)', 
-                            right: 0, 
-                            width: '100px', 
+                        <div
+                          className={styles.dropdownMenu}
+                          style={{
+                            position: 'absolute',
+                            top: 'calc(100% + 4px)',
+                            right: 0,
+                            width: '100px',
                             zIndex: 120,
-                            maxHeight: '160px', 
+                            maxHeight: '160px',
                             overflowY: 'auto',
                             scrollbarWidth: 'none'
                           }}
@@ -616,25 +812,36 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
               <label className={styles.label}>
                 {isElectric ? 'Зарядна станція / мережа' : 'Мережа АЗС'} <span className={styles.required}>*</span>
               </label>
+
+
               <div className={styles.inputWrapper}>
                 <input
                   type="text"
                   placeholder={isElectric ? "Наприклад, ТОКА, AutoEnterprise..." : "Наприклад, ОККО, WOG..."}
-                  className={`${styles.input} ${errors.station ? styles.inputError : ''}`}
+                  className={`${styles.input} ${styles.stationInput} ${errors.station ? styles.inputError : ''}`}
                   value={station}
                   onFocus={() => setIsStationDropdownOpen(true)}
                   onChange={(e) => {
                     const newStation = e.target.value;
                     setStation(newStation);
+
                     if (!newStation.trim()) {
                       setFuelType('');
                       setPrice('');
                     }
+
                     setIsStationDropdownOpen(true);
                     clearFieldError('station');
                   }}
                 />
+
+                <span
+                  className={`${styles.selectArrow} ${styles.stationArrow}`}
+                  aria-hidden="true"
+                />
               </div>
+
+
 
               {isStationDropdownOpen && filteredStations.length > 0 && (
                 <div className={styles.dropdownMenu}>
@@ -665,16 +872,16 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
               <label className={styles.label}>
                 {isElectric ? 'Тип зарядки' : 'Тип пального'} <span className={styles.required}>*</span>
               </label>
-              <div 
+              <div
                 className={`${styles.customSelectBtn} ${errors.fuelType ? styles.inputError : ''}`}
                 onClick={() => {
                   if (station.trim()) {
                     setIsFuelDropdownOpen(!isFuelDropdownOpen);
                   }
                 }}
-                style={{ 
-                  opacity: station.trim() ? 1 : 0.6, 
-                  cursor: station.trim() ? 'pointer' : 'not-allowed' 
+                style={{
+                  opacity: station.trim() ? 1 : 0.6,
+                  cursor: station.trim() ? 'pointer' : 'not-allowed'
                 }}
               >
                 <span style={{ color: fuelType ? '#1a1515' : '#8c8585' }}>
@@ -691,7 +898,7 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
                       className={`${styles.dropdownItem} ${fuelType === typeItem ? styles.dropdownItemActive : ''}`}
                       onClick={() => {
                         setFuelType(typeItem);
-                        clearFieldError('fuelType'); // Очищаємо помилку типу пального при виборі
+                        clearFieldError('fuelType');
                         setIsFuelDropdownOpen(false);
                       }}
                     >
@@ -758,7 +965,7 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
 
             {/* 7. Чекбокс Повний бак */}
             <div className={styles.fullWidthField}>
-              <label 
+              <label
                 className={styles.checkboxLabel}
                 onClick={() => setIsFullTank(!isFullTank)}
               >
@@ -769,11 +976,29 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
               </label>
             </div>
 
+
             {/* 8. Загальна сума */}
             <div className={styles.fieldGroup}>
               <label className={styles.label}>
                 Загальна сума, грн <span className={styles.required}>*</span>
+
+                {hasSumDifference && (
+                  <span
+                    title={`Сума відрізняється від розрахункової (${formatMoney(calculatedCents)} грн)`}
+                    aria-label="Сума відрізняється від розрахункової"
+                    style={{
+                      display: 'inline-flex',
+                      marginLeft: '8px',
+                      color: '#b45309',
+                      cursor: 'help',
+                      verticalAlign: 'middle',
+                    }}
+                  >
+                    ⚠
+                  </span>
+                )}
               </label>
+
               <div className={styles.numberInputWrapper}>
                 <input
                   type="number"
@@ -787,12 +1012,26 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
                     clearFieldError('totalSum');
                   }}
                 />
+
                 <div className={styles.spinnerControls}>
-                  <span className={styles.spinnerUp} onClick={() => handleStepValue(totalSum, setTotalSum, 10, 'totalSum')}>▲</span>
-                  <span className={styles.spinnerDown} onClick={() => handleStepValue(totalSum, setTotalSum, -10, 'totalSum')}>▼</span>
+                  <span
+                    className={styles.spinnerUp}
+                    onClick={() => handleStepValue(totalSum, setTotalSum, 10, 'totalSum')}
+                  >
+                    ▲
+                  </span>
+                  <span
+                    className={styles.spinnerDown}
+                    onClick={() => handleStepValue(totalSum, setTotalSum, -10, 'totalSum')}
+                  >
+                    ▼
+                  </span>
                 </div>
               </div>
-              {errors.totalSum && <span className={styles.errorText}>{errors.totalSum}</span>}
+
+              {errors.totalSum && (
+                <span className={styles.errorText}>{errors.totalSum}</span>
+              )}
             </div>
 
             {/* 9. Поточний пробіг */}
@@ -823,13 +1062,38 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
 
           <div className={styles.divider}></div>
 
+          {errors.submit && (
+            <div
+              role="alert"
+              style={{
+                padding: '10px 14px',
+                marginBottom: '14px',
+                borderRadius: '8px',
+                backgroundColor: '#fff1f2',
+                color: '#9b1c31',
+                fontSize: '13px',
+                textAlign: 'center',
+              }}
+            >
+              {errors.submit}
+            </div>
+          )}
+
           {/* 10. Кнопки */}
           <div className={styles.footer}>
             <button type="button" className={styles.cancelButton} onClick={handleClose}>
               Скасувати
             </button>
-            <button type="submit" className={styles.submitButton}>
-              {isElectric ? 'Зберегти зарядку' : 'Зберегти заправку'}
+            <button
+              type="submit"
+              className={styles.submitButton}
+              disabled={isSaving}
+            >
+              {isSaving
+                ? 'Збереження...'
+                : isElectric
+                  ? 'Зберегти зарядку'
+                  : 'Зберегти заправку'}
             </button>
           </div>
         </form>

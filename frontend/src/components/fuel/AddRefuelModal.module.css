@@ -514,3 +514,33 @@
 .submitButton:hover {
     background-color: #721422;
 }
+
+
+/* Приховуємо скролбари у випадаючих списках */
+
+.dropdownMenu {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.dropdownMenu::-webkit-scrollbar {
+    display: none;
+}
+
+
+/* Стрілочка для поля вибору мережі АЗС */
+
+.stationArrow {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+}
+
+
+/* Залишаємо місце для стрілочки */
+
+.stationInput {
+    padding-right: 38px;
+}

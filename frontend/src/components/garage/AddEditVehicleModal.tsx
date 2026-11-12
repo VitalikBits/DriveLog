@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Car, Upload } from 'lucide-react';
+import { X, Car, Upload, AlertCircle } from 'lucide-react';
 import styles from './AddEditVehicleModal.module.css';
+import { getCarCatalogImage, type CarImage } from '../../services/carImageService';
 
 interface AddEditVehicleModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (carData: any) => void;
+  onSave: (carData: any) => Promise<void>;
   initialData?: any;
   isEditMode?: boolean;
 }
@@ -24,12 +25,27 @@ export const AddEditVehicleModal: React.FC<AddEditVehicleModalProps> = ({
   const [engineVolume, setEngineVolume] = useState('');
   const [mileage, setMileage] = useState('');
   const [imageUrl, setImageUrl] = useState('');
+  const [hasCustomImage, setHasCustomImage] = useState(false);
+  const [carImageInfo, setCarImageInfo] = useState<CarImage | null>(null);
 
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [isFuelDropdownOpen, setIsFuelDropdownOpen] = useState(false);
-  
+  // Блокуємо прокручування сторінки, поки відкрита форма
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen]);
+
   const clearError = (field: string) => {
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: '' }));
@@ -40,50 +56,163 @@ export const AddEditVehicleModal: React.FC<AddEditVehicleModalProps> = ({
   const isElectric = fuelType === 'Електро';
 
   // Синхронізуємо стан форми при відкритті або зміні initialData
-  useEffect(() => {
-    if (isOpen) {
-      if (isEditMode && initialData) {
-        const cleanEngineVolume = initialData.engineVolume?.toString().replace(/[^0-9.,]/g, '') || '';
-        const cleanMileage = initialData.mileage?.toString().replace(/[^0-9]/g, '') || '';
 
-        setBrand(initialData.brand || '');
-        setModel(initialData.model || '');
-        setYear(initialData.year || '');
-        setFuelType(initialData.fuelType || '');
-        setEngineVolume(cleanEngineVolume);
-        setMileage(cleanMileage);
-        setImageUrl(initialData.imageUrl || '');
-      } else {
-        setBrand('');
-        setModel('');
-        setYear('');
-        setFuelType('');
-        setEngineVolume('');
-        setMileage('');
-        setImageUrl('');
-      }
-      setErrors({});
-      setIsFuelDropdownOpen(false);
+  useEffect(() => {
+    if (!isOpen) return;
+
+    if (isEditMode && initialData) {
+      const fuelLabels: Record<string, string> = {
+        PETROL: 'Бензин',
+        DIESEL: 'Дизель',
+        LPG: 'Газ / Бензин',
+        ELECTRIC: 'Електро',
+        HYBRID: 'Гібрид',
+      };
+
+      setBrand(initialData.brand ?? '');
+      setModel(initialData.model ?? '');
+      setYear(String(initialData.year ?? ''));
+      setFuelType(fuelLabels[initialData.fuel_type] ?? '');
+      setEngineVolume(String(initialData.engine_volume ?? ''));
+      setMileage(String(initialData.current_mileage ?? ''));
+
+      const savedPhotoUrl = initialData.photo_url ?? '';
+
+      // Старі автоматичні фото з CarAPI потрібно замінити
+      const isOldCarApiPhoto = savedPhotoUrl.startsWith(
+        'https://cdn.trustcar.info/carphotos/'
+      );
+
+      setImageUrl(isOldCarApiPhoto ? '' : savedPhotoUrl);
+
+      // Захищаємо наявні фото, крім старих CarAPI
+      setHasCustomImage(Boolean(savedPhotoUrl) && !isOldCarApiPhoto);
+
+    } else {
+      setBrand('');
+      setModel('');
+      setYear('');
+      setFuelType('');
+      setEngineVolume('');
+      setMileage('');
+      setImageUrl('');
+      setHasCustomImage(false);
     }
+
+    setErrors({});
+    setSaveError('');
+    setIsFuelDropdownOpen(false);
   }, [isOpen, isEditMode, initialData]);
+
+  // Автоматично підставляємо фото з каталогу,
+  // якщо користувач не вибрав власну фотографію
+
+
+  useEffect(() => {
+    if (!isOpen || hasCustomImage) return;
+
+    let cancelled = false;
+
+    const loadCarImage = async () => {
+      setImageUrl('');
+      setCarImageInfo(null);
+
+      if (!brand.trim() || !model.trim()) return;
+
+      const carImage = await getCarCatalogImage(
+        brand,
+        model,
+        year ? Number(year) : undefined
+      );
+
+      if (!cancelled) {
+        setImageUrl(carImage?.imageUrl ?? '');
+        setCarImageInfo(carImage);
+      }
+    };
+
+    const timeout = window.setTimeout(loadCarImage, 500);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timeout);
+    };
+  }, [brand, model, year, isOpen, hasCustomImage]);
+
+
 
   if (!isOpen) return null;
 
-  // Обробка вибору файлу з галереї
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+
+  // Обробка вибору та завантаження фотографії в Cloudinary
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const localUrl = URL.createObjectURL(file);
-      setImageUrl(localUrl);
+
+    if (!file || isSaving) return;
+
+    // Дозволяємо тільки JPG, PNG та WebP
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+    if (!allowedTypes.includes(file.type)) {
+      setSaveError('Дозволені формати фото: JPG, PNG, WebP.');
+      e.target.value = '';
+      return;
+    }
+
+    // Максимальний розмір фотографії — 5 MB
+    if (file.size > 5 * 1024 * 1024) {
+      setSaveError('Розмір фотографії не повинен перевищувати 5 MB.');
+      e.target.value = '';
+      return;
+    }
+
+    setIsSaving(true);
+    setSaveError('');
+
+    try {
+      const formData = new FormData();
+
+      formData.append('file', file);
+      formData.append('upload_preset', 'drivelog_vehicles');
+
+      const response = await fetch(
+        'https://api.cloudinary.com/v1_1/fhhwadav/image/upload',
+        {
+          method: 'POST',
+          body: formData,
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error('Помилка завантаження фотографії');
+      }
+
+      const data = await response.json();
+
+      if (typeof data.secure_url !== 'string' || !data.secure_url.startsWith('https://res.cloudinary.com/')) {
+        throw new Error('Cloudinary не повернув коректне посилання');
+      }
+
+      // Зберігаємо власну фотографію користувача
+      setHasCustomImage(true);
+      setImageUrl(data.secure_url);
+      setCarImageInfo(null);
+    } catch (error) {
+      console.error('Помилка Cloudinary:', error);
+      setSaveError('Не вдалося завантажити фотографію. Спробуйте ще раз.');
+    } finally {
+      setIsSaving(false);
+      e.target.value = '';
     }
   };
 
+
   const validate = () => {
     const newErrors: { [key: string]: string } = {};
-    
+
     if (!brand.trim()) newErrors.brand = "Введіть марку";
     if (!model.trim()) newErrors.model = "Введіть модель";
-    
+
     if (!year) {
       newErrors.year = "Введіть рік випуску";
     } else if (isNaN(Number(year)) || Number(year) < 1900 || Number(year) > 2026) {
@@ -104,18 +233,28 @@ export const AddEditVehicleModal: React.FC<AddEditVehicleModalProps> = ({
       newErrors.engineVolume = isElectric ? "Ємність має бути більшою за 0" : "Об'єм має бути більшим за 0";
     }
 
+
     // Валідація пробігу
-    const parsedMileage = Number(mileage);
-    if (!mileage) {
+    const parsedMileage = Number(mileage.trim().replace(',', '.'));
+
+    if (!mileage.trim()) {
       newErrors.mileage = "Введіть пробіг";
-    } else if (isNaN(parsedMileage)) {
+    } else if (!Number.isFinite(parsedMileage)) {
       newErrors.mileage = "Має бути числом";
     } else if (parsedMileage < 0) {
       newErrors.mileage = "Пробіг не може бути від'ємним";
-    } else if (isEditMode && initialData && initialData.mileage !== undefined) {
-      const initialMileageNum = Number(initialData.mileage);
+    } else if (!Number.isInteger(parsedMileage)) {
+      newErrors.mileage = "Пробіг має бути цілим числом";
+    } else if (
+      isEditMode &&
+      initialData &&
+      initialData.current_mileage !== undefined
+    ) {
+      const initialMileageNum = Number(initialData.current_mileage);
+
       if (parsedMileage < initialMileageNum) {
-        newErrors.mileage = `Пробіг < поточного (${initialMileageNum} км)`;
+        newErrors.mileage =
+          `Пробіг не може бути меншим за поточний (${initialMileageNum} км)`;
       }
     }
 
@@ -123,13 +262,39 @@ export const AddEditVehicleModal: React.FC<AddEditVehicleModalProps> = ({
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validate()) return;
 
-    onSave({ brand, model, year, fuelType, engineVolume, mileage, imageUrl });
-    onClose();
+
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!validate() || isSaving) return;
+
+    setIsSaving(true);
+    setSaveError('');
+
+    try {
+      await onSave({
+        brand,
+        model,
+        year,
+        fuelType,
+        engineVolume,
+        mileage,
+        imageUrl,
+      });
+
+      onClose();
+    } catch (error) {
+      console.error('Не вдалося зберегти автомобіль:', error);
+      setSaveError('Перевірте введені дані. Якщо проблема повторюється, перевірте відповідь сервера.');
+    } finally {
+      setIsSaving(false);
+    }
   };
+
+
+
 
   return (
     <div className={styles.overlay}>
@@ -147,17 +312,17 @@ export const AddEditVehicleModal: React.FC<AddEditVehicleModalProps> = ({
 
         <form onSubmit={handleSubmit} className={styles.form}>
           {/* Прихований інпут для завантаження файлу з галереї */}
-          <input 
-            type="file" 
-            ref={fileInputRef} 
-            onChange={handleFileChange} 
-            accept="image/*" 
-            style={{ display: 'none' }} 
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleFileChange}
+            accept="image/jpeg,image/png,image/webp"
+            style={{ display: 'none' }}
           />
 
           {/* Клікабельна зона завантаження / прев'ю фото */}
-          <div 
-            className={styles.imageUploadBox} 
+          <div
+            className={styles.imageUploadBox}
             onClick={() => fileInputRef.current?.click()}
           >
             {imageUrl ? (
@@ -178,13 +343,40 @@ export const AddEditVehicleModal: React.FC<AddEditVehicleModalProps> = ({
             )}
           </div>
 
+
+          {carImageInfo && imageUrl === carImageInfo.imageUrl && (
+            <div style={{
+              fontSize: '12px',
+              color: '#6b7280',
+              marginTop: '-8px',
+              marginBottom: '12px',
+              lineHeight: '1.5',
+            }}>
+              Фото: {carImageInfo.author || 'Автор невідомий'} ·{' '}
+              {carImageInfo.license}
+              {carImageInfo.license === 'CC BY-SA 4.0' && (
+                <>
+                  {' · '}
+                  <a
+                    href="https://creativecommons.org/licenses/by-sa/4.0/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Ліцензія
+                  </a>
+                </>
+              )}
+            </div>
+          )}
+
+
           <div className={styles.row}>
             <div className={styles.field}>
               <label>Марка <span>*</span></label>
-              <input 
-                type="text" 
-                placeholder="Наприклад, Volkswagen" 
-                value={brand} 
+              <input
+                type="text"
+                placeholder="Наприклад, Volkswagen"
+                value={brand}
                 onChange={(e) => {
                   setBrand(e.target.value);
                   clearError('brand');
@@ -195,10 +387,10 @@ export const AddEditVehicleModal: React.FC<AddEditVehicleModalProps> = ({
             </div>
             <div className={styles.field}>
               <label>Модель <span>*</span></label>
-              <input 
-                type="text" 
-                placeholder="Наприклад, Passat B8" 
-                value={model} 
+              <input
+                type="text"
+                placeholder="Наприклад, Passat B8"
+                value={model}
                 onChange={(e) => {
                   setModel(e.target.value);
                   clearError('model');
@@ -212,10 +404,10 @@ export const AddEditVehicleModal: React.FC<AddEditVehicleModalProps> = ({
           <div className={styles.row}>
             <div className={styles.field}>
               <label>Рік випуску <span>*</span></label>
-              <input 
-                type="text" 
-                placeholder="Наприклад, 2017" 
-                value={year} 
+              <input
+                type="text"
+                placeholder="Наприклад, 2017"
+                value={year}
                 onChange={(e) => {
                   setYear(e.target.value);
                   clearError('year');
@@ -268,10 +460,10 @@ export const AddEditVehicleModal: React.FC<AddEditVehicleModalProps> = ({
               <label>
                 {isElectric ? "Ємність батареї, кВт·год" : "Об'єм двигуна, л"} <span>*</span>
               </label>
-              <input 
-                type="text" 
-                placeholder={isElectric ? "Наприклад, 75" : "Наприклад, 2.0"} 
-                value={engineVolume} 
+              <input
+                type="text"
+                placeholder={isElectric ? "Наприклад, 75" : "Наприклад, 2.0"}
+                value={engineVolume}
                 onChange={(e) => {
                   setEngineVolume(e.target.value);
                   clearError('engineVolume');
@@ -283,10 +475,10 @@ export const AddEditVehicleModal: React.FC<AddEditVehicleModalProps> = ({
 
             <div className={styles.field}>
               <label>Початковий пробіг, км <span>*</span></label>
-              <input 
-                type="text" 
-                placeholder="Наприклад, 180000" 
-                value={mileage} 
+              <input
+                type="text"
+                placeholder="Наприклад, 180000"
+                value={mileage}
                 onChange={(e) => {
                   setMileage(e.target.value);
                   clearError('mileage');
@@ -297,14 +489,47 @@ export const AddEditVehicleModal: React.FC<AddEditVehicleModalProps> = ({
             </div>
           </div>
 
+
+          {saveError && (
+            <div className={styles.saveErrorBox} role="alert">
+              <AlertCircle size={20} className={styles.saveErrorIcon} />
+
+              <div className={styles.saveErrorContent}>
+                <span className={styles.saveErrorTitle}>
+                  {isEditMode
+                    ? 'Не вдалося зберегти зміни'
+                    : 'Не вдалося додати автомобіль'}
+                </span>
+
+                <span className={styles.saveErrorDescription}>
+                  {saveError}
+                </span>
+              </div>
+            </div>
+          )}
+
           <div className={styles.footer}>
-            <button type="button" className={styles.cancelBtn} onClick={onClose}>
+            <button
+              type="button"
+              className={styles.cancelBtn}
+              onClick={onClose}
+            >
               Скасувати
             </button>
-            <button type="submit" className={styles.saveBtn}>
-              {isEditMode ? 'Зберегти зміни' : 'Зберегти авто'}
+
+            <button
+              type="submit"
+              className={styles.saveBtn}
+              disabled={isSaving}
+            >
+              {isSaving
+                ? 'Збереження...'
+                : isEditMode
+                  ? 'Зберегти зміни'
+                  : 'Зберегти авто'}
             </button>
           </div>
+
         </form>
       </div>
     </div>
