@@ -161,31 +161,7 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
   const [currCalendarDate, setCurrCalendarDate] = useState(new Date());
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [isSaving, setIsSaving] = useState(false);
-  // Порівнюємо розрахункову та введену суму з точністю до копійок
-  const volumeNum = Number(volume);
-  const priceNum = Number(price);
-  const totalSumNum = Number(totalSum);
 
-  const calculatedCents = Math.round(volumeNum * priceNum * 100);
-  const enteredCents = Math.round(totalSumNum * 100);
-
-  const hasSumDifference =
-    volume.trim() !== '' &&
-    price.trim() !== '' &&
-    totalSum.trim() !== '' &&
-    Number.isFinite(volumeNum) &&
-    Number.isFinite(priceNum) &&
-    Number.isFinite(totalSumNum) &&
-    volumeNum > 0 &&
-    priceNum > 0 &&
-    totalSumNum > 0 &&
-    calculatedCents !== enteredCents;
-
-  const formatMoney = (cents: number) =>
-    (cents / 100).toLocaleString('uk-UA', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
 
   const selectedCarObj = userCars.find(c => {
     const name = c.name || `${c.brand || ''} ${c.model || ''}`.trim();
@@ -338,6 +314,9 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
 
 
     // Перевірка об'єму пального
+    // Перевірка об'єму пального або зарядки
+    const maxVolume = isElectric ? 300 : 200;
+
     if (!volume.trim()) {
       newErrors.volume = "Поле не може бути порожнім";
     } else {
@@ -349,6 +328,10 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
         newErrors.volume = "Значення не може бути від'ємним";
       } else if (volNum === 0) {
         newErrors.volume = "Має бути більше за 0";
+      } else if (volNum > maxVolume) {
+        newErrors.volume = isElectric
+          ? "Максимальний об'єм зарядки — 300 кВт·год"
+          : "Максимальний об'єм заправки — 200 л";
       }
     }
 
@@ -424,7 +407,7 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
         if (previousRecords.length > 0) {
           const prev = previousRecords[previousRecords.length - 1];
 
-          if (mileageNum <= prev.numMileage) {
+          if (mileageNum < prev.numMileage) {
             newErrors.mileage =
               `Має бути більшим за пробіг попередньої дати (${prev.numMileage.toLocaleString('uk-UA')} км)`;
           }
@@ -435,7 +418,7 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
         if (nextRecords.length > 0) {
           const next = nextRecords[0];
 
-          if (mileageNum >= next.numMileage) {
+          if (mileageNum > next.numMileage) {
             newErrors.mileage =
               `Має бути меншим за пробіг наступної дати (${next.numMileage.toLocaleString('uk-UA')} км)`;
           }
@@ -477,21 +460,6 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
     }
 
     if (!validate()) return;
-
-    // Додаткове підтвердження, якщо сума відрізняється
-    if (hasSumDifference) {
-      const sumConfirmed = window.confirm(
-        'Сума відрізняється від розрахункової!\n\n' +
-        `Розрахункова сума: ${formatMoney(calculatedCents)} грн\n` +
-        `Введена сума: ${formatMoney(enteredCents)} грн\n` +
-        `Різниця: ${formatMoney(Math.abs(calculatedCents - enteredCents))} грн\n\n` +
-        'Можливо, застосовано знижку або бонуси.\n\n' +
-        'Ви впевнені, що хочете продовжити збереження?'
-      );
-
-      if (!sumConfirmed) return;
-    }
-
 
     const confirmed = window.confirm(
       `Ви впевнені, що хочете зберегти цю ${isElectric ? 'зарядку' : 'заправку'}?\n\n` +
@@ -981,22 +949,6 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
             <div className={styles.fieldGroup}>
               <label className={styles.label}>
                 Загальна сума, грн <span className={styles.required}>*</span>
-
-                {hasSumDifference && (
-                  <span
-                    title={`Сума відрізняється від розрахункової (${formatMoney(calculatedCents)} грн)`}
-                    aria-label="Сума відрізняється від розрахункової"
-                    style={{
-                      display: 'inline-flex',
-                      marginLeft: '8px',
-                      color: '#b45309',
-                      cursor: 'help',
-                      verticalAlign: 'middle',
-                    }}
-                  >
-                    ⚠
-                  </span>
-                )}
               </label>
 
               <div className={styles.numberInputWrapper}>
@@ -1004,29 +956,13 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
                   type="number"
                   step="0.01"
                   min="0.01"
-                  placeholder="Наприклад, 3836"
+                  placeholder="Розраховується автоматично"
                   className={`${styles.input} ${styles.numberInput} ${errors.totalSum ? styles.inputError : ''}`}
                   value={totalSum}
-                  onChange={(e) => {
-                    setTotalSum(e.target.value);
-                    clearFieldError('totalSum');
-                  }}
+                  readOnly
+                  title="Сума автоматично розраховується за кількістю літрів та ціною за літр"
                 />
 
-                <div className={styles.spinnerControls}>
-                  <span
-                    className={styles.spinnerUp}
-                    onClick={() => handleStepValue(totalSum, setTotalSum, 10, 'totalSum')}
-                  >
-                    ▲
-                  </span>
-                  <span
-                    className={styles.spinnerDown}
-                    onClick={() => handleStepValue(totalSum, setTotalSum, -10, 'totalSum')}
-                  >
-                    ▼
-                  </span>
-                </div>
               </div>
 
               {errors.totalSum && (
