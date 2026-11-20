@@ -62,3 +62,49 @@ test('successive full fills', () => {
   expect(result.map(x => x.consumption_l_per_100km))
     .toEqual([null, 6]);
 });
+
+
+test('multiple partial refills', () => {
+  const logs = [
+    f(10000, 40, true),
+    f(10100, 10, false),
+    f(10200, 15, false),
+    f(10500, 20, true)
+  ];
+
+  const result = calculateFuelConsumption(logs);
+
+  expect(result.map(x => x.consumption_l_per_100km))
+    .toEqual([null, null, null, 9]);
+});
+
+test('rounds consumption to two decimal places', () => {
+  const logs = [
+    f(10000, 40, true),
+    f(10300, 22, true)
+  ];
+
+  const result = calculateFuelConsumption(logs);
+
+  expect(result[1].consumption_l_per_100km)
+    .toBe(7.33);
+});
+
+test('returns empty array for empty history', () => {
+  const result = calculateFuelConsumption([]);
+
+  expect(result).toEqual([]);
+});
+
+test('does not mutate original fuel logs', () => {
+  const logs = [
+    f(10000, 40, true),
+    f(10500, 35, true)
+  ];
+
+  const originalLogs = structuredClone(logs);
+
+  calculateFuelConsumption(logs);
+
+  expect(logs).toEqual(originalLogs);
+});
