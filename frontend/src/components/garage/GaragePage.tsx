@@ -5,7 +5,12 @@ import { VehicleCard } from './VehicleCard';
 import { VehicleStats } from './VehicleStats';
 import { AddEditVehicleModal } from './AddEditVehicleModal';
 import { vehicleService } from '../../services/vehicleService';
-import { fuelService } from '../../services/fuelService'; // <--- Імпортуємо сервіс заправок
+import { fuelService } from '../../services/fuelService';
+import { serviceService } from '../../services/serviceService';
+import type {
+  MaintenanceStatus,
+  ServiceLog
+} from '../../types/service.types';
 import styles from './GaragePage.module.css';
 
 interface GaragePageProps {
@@ -29,7 +34,24 @@ export const GaragePage: React.FC<GaragePageProps> = ({
   const [localSelectedId, setLocalSelectedId] = useState<any>(null);
 
   // Стан для заправок поточного авто, щоб виводити реальну статистику
-  const [carRefuels, setCarRefuels] = useState<any[]>([]);
+  const [refuelData, setRefuelData] = useState<{
+    vehicleId: string;
+    logs: any[];
+  } | null>(null);
+
+  const [isRefuelsLoading, setIsRefuelsLoading] = useState(false);
+  const [refuelsError, setRefuelsError] = useState(false);
+
+  // Стан технічного обслуговування автомобіля
+  const [maintenanceData, setMaintenanceData] = useState<{
+    vehicleId: string;
+    status: MaintenanceStatus | null;
+    hasServiceLogs: boolean;
+    serviceLogs: ServiceLog[];
+  } | null>(null);
+
+  const [isMaintenanceLoading, setIsMaintenanceLoading] = useState(false);
+  const [maintenanceError, setMaintenanceError] = useState(false);
 
   const cars = externalCars !== undefined ? externalCars : localCars;
   const setCars = externalSetCars !== undefined ? externalSetCars : setLocalCars;
@@ -43,27 +65,121 @@ export const GaragePage: React.FC<GaragePageProps> = ({
   // Завантаження автомобілів з бекенду при монтуванні сторінки
 
 
-  // Завантаження заправок для обраного автомобіля (для статистики)
+  const currentCar = cars.find(c => String(c.id) === String(selectedCarId)) || cars[0];
+
+  const currentVehicleId = currentCar ? String(currentCar.id) : null;
+  const currentVehicleMileage = currentCar?.current_mileage;
+
+  // Завантаження заправок поточного автомобіля
   useEffect(() => {
-    if (!selectedCarId) {
-      setCarRefuels([]);
+    let cancelled = false;
+
+    setRefuelData(null);
+    setRefuelsError(false);
+
+    if (!currentVehicleId) {
+      setIsRefuelsLoading(false);
       return;
     }
 
+    setIsRefuelsLoading(true);
+
     const fetchRefuelsForStats = async () => {
       try {
-        const logs = await fuelService.getFuelLogs(String(selectedCarId));
-        setCarRefuels(logs);
+        const logs = await fuelService.getFuelLogs(currentVehicleId);
+
+        if (!cancelled) {
+          setRefuelData({
+            vehicleId: currentVehicleId,
+            logs
+          });
+        }
       } catch (error) {
-        console.error('Помилка при завантаженні заправок для статистики:', error);
-        setCarRefuels([]);
+        if (!cancelled) {
+          console.error(
+            'Помилка при завантаженні заправок для статистики:',
+            error
+          );
+
+          setRefuelsError(true);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsRefuelsLoading(false);
+        }
       }
     };
 
     fetchRefuelsForStats();
-  }, [selectedCarId]);
 
-  const currentCar = cars.find(c => String(c.id) === String(selectedCarId)) || cars[0];
+    return () => {
+      cancelled = true;
+    };
+  }, [currentVehicleId, currentVehicleMileage]);
+
+  // Використовуємо лише заправки поточного автомобіля
+  const carRefuels =
+    refuelData?.vehicleId === currentVehicleId
+      ? refuelData.logs
+      : [];
+
+  // Завантаження статистики ТО для поточного автомобіля
+  useEffect(() => {
+    let cancelled = false;
+
+    setMaintenanceData(null);
+    setMaintenanceError(false);
+
+    if (!currentVehicleId) {
+      setIsMaintenanceLoading(false);
+      return;
+    }
+
+    setIsMaintenanceLoading(true);
+
+    const fetchMaintenanceForStats = async () => {
+      try {
+        const [status, logs] = await Promise.all([
+          serviceService.getMaintenanceStatus(currentVehicleId),
+          serviceService.getServiceLogs(currentVehicleId)
+        ]);
+
+        if (!cancelled) {
+          setMaintenanceData({
+            vehicleId: currentVehicleId,
+            status,
+            hasServiceLogs: logs.length > 0,
+            serviceLogs: logs
+          });
+        }
+      } catch (error) {
+        if (!cancelled) {
+          console.error(
+            'Помилка при завантаженні статистики ТО:',
+            error
+          );
+
+          setMaintenanceError(true);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsMaintenanceLoading(false);
+        }
+      }
+    };
+
+    fetchMaintenanceForStats();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [currentVehicleId, currentVehicleMileage]);
+
+  const currentMaintenance =
+    maintenanceData?.vehicleId === currentVehicleId &&
+      maintenanceData?.hasServiceLogs
+      ? maintenanceData.status
+      : null;
 
   // Розрахунок статистики на основі реальних заправок
   const refuelsCount = carRefuels.length;
@@ -73,20 +189,57 @@ export const GaragePage: React.FC<GaragePageProps> = ({
 
 
   // Сума витрат на пальне за поточний місяць
-  const totalSpentThisMonth = carRefuels.reduce((sum, item) => {
-    if (!item.date) return sum;
+  // Перевірка належності запису до поточного місяця
+  const isCurrentMonth = (date: string) => {
+    if (!date) return false;
 
-    // API повертає дату у форматі YYYY-MM-DD
-    const [year, month] = item.date.slice(0, 10).split('-').map(Number);
+    const [year, month] = date
+      .slice(0, 10)
+      .split('-')
+      .map(Number);
 
-    if (year === currentYear && month === currentMonthIdx + 1) {
-      return sum + Number(item.cost || 0);
-    }
+    return year === currentYear &&
+      month === currentMonthIdx + 1;
+  };
 
-    return sum;
-  }, 0);
+  // Заправки або зарядки за поточний місяць
+  const monthlyRefuels = carRefuels.filter(item =>
+    isCurrentMonth(item.date)
+  );
 
+  // Записи обслуговування лише поточного автомобіля
+  const currentServiceLogs =
+    maintenanceData?.vehicleId === currentVehicleId
+      ? maintenanceData.serviceLogs
+      : [];
 
+  // Записи обслуговування за поточний місяць
+  const monthlyServiceLogs = currentServiceLogs.filter(item =>
+    isCurrentMonth(item.date)
+  );
+
+  // Витрати на пальне або електроенергію
+  const fuelSpentThisMonth = monthlyRefuels.reduce(
+    (sum, item) => sum + Number(item.cost || 0),
+    0
+  );
+
+  // Витрати на запчастини та сервісні роботи
+  const serviceSpentThisMonth = monthlyServiceLogs.reduce(
+    (sum, item) => sum + Number(item.total_cost || 0),
+    0
+  );
+
+  // Загальні витрати автомобіля за поточний місяць
+  const totalSpentThisMonth =
+    Math.round(
+      (fuelSpentThisMonth + serviceSpentThisMonth) * 100
+    ) / 100;
+
+  // Наявність записів за поточний місяць
+  const hasMonthlyExpenses =
+    monthlyRefuels.length > 0 ||
+    monthlyServiceLogs.length > 0;
 
   // Сортування заправок від найновішої до найстарішої
   const sortedRefuels = [...carRefuels].sort((a, b) => {
@@ -362,11 +515,26 @@ export const GaragePage: React.FC<GaragePageProps> = ({
 
 
                 {/* Передаємо реальні дані в блок статистики */}
+                {/* Передаємо реальні дані в блок статистики */}
                 <VehicleStats
                   fuelType={currentCar.fuel_type}
                   refuelsCount={refuelsCount}
-                  totalSpentThisMonth={totalSpentThisMonth > 0 ? totalSpentThisMonth : undefined}
+                  totalSpentThisMonth={totalSpentThisMonth}
+                  hasMonthlyExpenses={hasMonthlyExpenses}
                   lastRefuelInfo={lastRefuelInfo}
+                  maintenanceStatus={currentMaintenance}
+                  isMaintenanceLoading={
+                    isMaintenanceLoading ||
+                    (!maintenanceError &&
+                      maintenanceData?.vehicleId !== currentVehicleId)
+                  }
+                  maintenanceError={maintenanceError}
+                  isRefuelsLoading={
+                    isRefuelsLoading ||
+                    (!refuelsError &&
+                      refuelData?.vehicleId !== currentVehicleId)
+                  }
+                  refuelsError={refuelsError}
                 />
               </main>
             )}

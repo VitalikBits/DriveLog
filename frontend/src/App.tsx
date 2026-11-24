@@ -3,6 +3,7 @@ import LoginForm from './components/auth/LoginForm';
 import RegisterForm from './components/auth/RegisterForm';
 import { GaragePage } from './components/garage/GaragePage';
 import { FuelPage } from './components/fuel/FuelPage';
+import { ServicePage } from './components/service/ServicePage';
 import { Sidebar } from './components/layout/Sidebar';
 import './App.css';
 import { authService } from './services/authService';
@@ -358,7 +359,16 @@ export default function App() {
               onCarsUpdated={refreshCars}
             />
         )}
-        {activeTab === 'service' && <div style={{ padding: '40px' }}><h2>Сервіс</h2></div>}
+        {activeTab === 'service' && (
+          isLoadingCars
+            ? <div style={{ padding: '40px' }}>Завантаження автомобілів...</div>
+            : <ServicePage
+              cars={cars}
+              selectedCarId={selectedCarId}
+              setSelectedCarId={setSelectedCarId}
+              onCarsUpdated={refreshCars}
+            />
+        )}
         {activeTab === 'reports' && <div style={{ padding: '40px' }}><h2>Звіти</h2></div>}
         {activeTab === 'settings' && <div style={{ padding: '40px' }}><h2>Налаштування</h2></div>}
       </div>
