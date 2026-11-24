@@ -16,7 +16,7 @@
 }
 
 .imageWrapper {
-    width: 220px;
+    width: 100%;
     height: 135px;
     border-radius: 8px;
     overflow: hidden;
@@ -218,5 +218,42 @@
     .imageWrapper {
         width: 100% !important;
         height: 150px !important;
+    }
+}
+
+
+/* Блок фотографії та інформації про авторство */
+
+.imageSection {
+    width: 220px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+
+/* Підпис під фотографією з Wikimedia Commons */
+
+.imageAttribution {
+    font-size: 10px;
+    line-height: 1.4;
+    color: #9ca3af;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.imageAttribution a {
+    color: #8b1a2b;
+    text-decoration: none;
+}
+
+.imageAttribution a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+    .imageSection {
+        width: 100%;
     }
 }

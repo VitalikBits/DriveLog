@@ -9,29 +9,39 @@ interface SidebarProps {
   onLogout?: () => void;
   userName?: string;
   userEmail?: string;
+  carsCount?: number; // Пропс для реальної кількості машин
+  userCreatedAt?: string;
+  onUpdateProfile?: (data: {
+    name: string;
+    email: string;
+    avatar_url?: string | null;
+  }) => Promise<void>;
+  userAvatarUrl?: string | null;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ 
-  activeTab = 'garage', 
-  onTabChange, 
+export const Sidebar: React.FC<SidebarProps> = ({
+  activeTab = 'garage',
+  onTabChange,
   onLogout,
-  userName = 'Вікторія',
-  userEmail = 'viktoriya@example.com'
+  userName = '',
+  userEmail = '',
+  userCreatedAt,
+  carsCount = 0,
+  onUpdateProfile,
+  userAvatarUrl
 }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
-  
-  // Локальний стан для редагування профілю всередині модалки
+
   const [userData, setUserData] = useState({
     name: userName,
     email: userEmail
   });
 
-  // Оновлюємо локальний стан, якщо пропси зверху змінилися
   useEffect(() => {
     setUserData({
-      name: userName || 'Вікторія',
-      email: userEmail || 'viktoriya@example.com'
+      name: userName,
+      email: userEmail
     });
   }, [userName, userEmail]);
 
@@ -61,9 +71,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
     setIsProfileOpen(true);
   };
 
-  const handleSaveProfile = (updatedUser: { name: string; email: string }) => {
-    setUserData(updatedUser);
+  const handleSaveProfile = async (updatedUser: {
+    name: string;
+    email: string;
+    avatar_url?: string | null;
+  }): Promise<void> => {
+    if (!onUpdateProfile) {
+      throw new Error('Оновлення профілю недоступне');
+    }
+
+    await onUpdateProfile(updatedUser);
+
+    setUserData({
+      name: updatedUser.name,
+      email: updatedUser.email,
+    });
   };
+
+  const displayName = userData.name.trim() || 'Користувач';
+  const displayEmail = userData.email.trim() || 'Введіть пошту';
+  const avatarLetter = displayName.charAt(0).toUpperCase() || 'U';
 
   return (
     <>
@@ -74,39 +101,39 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         <nav className={styles.navMenu}>
-          <button 
+          <button
             className={`${styles.navItem} ${activeTab === 'garage' ? styles.active : ''}`}
             onClick={() => onTabChange?.('garage')}
           >
             <Home size={18} />
             <span>Гараж</span>
           </button>
-          
-          <button 
+
+          <button
             className={`${styles.navItem} ${activeTab === 'fuel' ? styles.active : ''}`}
             onClick={() => onTabChange?.('fuel')}
           >
             <Fuel size={18} />
             <span>Заправки</span>
           </button>
-          
-          <button 
+
+          <button
             className={`${styles.navItem} ${activeTab === 'service' ? styles.active : ''}`}
             onClick={() => onTabChange?.('service')}
           >
             <Wrench size={18} />
             <span>Сервіс</span>
           </button>
-          
-          <button 
+
+          <button
             className={`${styles.navItem} ${activeTab === 'reports' ? styles.active : ''}`}
             onClick={() => onTabChange?.('reports')}
           >
             <BarChart2 size={18} />
             <span>Звіти</span>
           </button>
-          
-          <button 
+
+          <button
             className={`${styles.navItem} ${activeTab === 'settings' ? styles.active : ''}`}
             onClick={() => onTabChange?.('settings')}
           >
@@ -131,28 +158,46 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
           )}
 
-          <div 
-            className={styles.userProfile} 
+          <div
+            className={styles.userProfile}
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             title="Клікніть для керування акаунтом"
           >
             <div className={styles.avatar}>
-              {userData.name.charAt(0).toUpperCase() || 'В'}
+              {userAvatarUrl ? (
+                <img
+                  src={userAvatarUrl}
+                  alt="Аватар користувача"
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    borderRadius: '50%',
+                  }}
+                />
+              ) : (
+                avatarLetter
+              )}
             </div>
             <div className={styles.userInfo}>
-              <span className={styles.userName}>{userData.name}</span>
-              <span className={styles.userEmail}>{userData.email}</span>
+              <span className={styles.userName}>{displayName}</span>
+              <span className={styles.userEmail}>{displayEmail}</span>
             </div>
           </div>
         </div>
       </aside>
 
       {/* Модальне вікно профілю */}
-      <ProfileModal 
-        isOpen={isProfileOpen} 
+      <ProfileModal
+        isOpen={isProfileOpen}
         onClose={() => setIsProfileOpen(false)}
-        currentUser={userData}
+        currentUser={{
+          ...userData,
+          avatar_url: userAvatarUrl,
+        }}
         onSave={handleSaveProfile}
+        userCreatedAt={userCreatedAt}
+        carsCount={carsCount}
       />
     </>
   );
