@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from 'react';
 import { CalendarDays, ChevronDown, Check } from 'lucide-react';
 
@@ -7,9 +8,12 @@ import type { ExpenseChartPoint } from './ExpensesChart';
 
 import { analyticsService } from '../../services/analyticsService';
 import { fuelService } from '../../services/fuelService';
+import { serviceService } from '../../services/serviceService';
 
-import type { Analytics } from '../../types/analytics.types';
+import type { Analytics, AnalyticsParams } from '../../types/analytics.types';
 import type { FuelType } from '../../types/vehicle.types';
+import type { FuelLog } from '../../types/fuel.types';
+import type { ServiceLog } from '../../types/service.types';
 
 import styles from './ReportsPage.module.css';
 
@@ -46,6 +50,11 @@ interface ReportState {
     hasError: boolean;
 }
 
+interface HistoryState {
+    vehicleId: string;
+    years: number[];
+}
+
 const monthNames = [
     'Січень',
     'Лютий',
@@ -67,10 +76,7 @@ const shortMonthNames = [
     'Вер', 'Жов', 'Лис', 'Гру',
 ];
 
-// Тимчасовий режим для перевірки дизайну.
-// Перед фінальним тестуванням видалимо.
-const DEMO_MODE = import.meta.env.DEV && true;
-
+// Отримання назви автомобіля
 const getCarName = (car: CarOption): string =>
     car.name ||
     `${car.brand || ''} ${car.model || ''}`.trim() ||
@@ -90,7 +96,7 @@ const formatDate = (
 // Формування параметрів API для вибраного місяця
 const getPeriodParams = (
     period: SelectedMonth | null
-) => {
+): AnalyticsParams => {
     if (!period) {
         return {};
     }
@@ -103,76 +109,149 @@ const getPeriodParams = (
 
     return {
         from: formatDate(period.year, period.month, 1),
-        to: formatDate(
-            period.year,
-            period.month,
-            lastDay
-        ),
+        to: formatDate(period.year, period.month, lastDay),
     };
 };
 
-// Тимчасові дані виключно для перевірки Figma
-const getDemoData = (
-    period: SelectedMonth | null,
-    isElectric: boolean
-): ReportData => {
+// Фільтрація записів за вибраним періодом
+const filterByPeriod = <T extends { date: string }>(
+    logs: T[],
+    params: AnalyticsParams
+): T[] => {
+    return logs.filter((log) => {
+        const date = log.date.slice(0, 10);
+
+        return (
+            (!params.from || date >= params.from) &&
+            (!params.to || date <= params.to)
+        );
+    });
+};
+
+// Розрахунок середнього значення показників споживання
+const getAverageConsumption = (
+    fuelLogs: FuelLog[]
+): number | null => {
+    const values = fuelLogs
+        .map((log) => log.consumption_l_per_100km)
+        .filter(
+            (value): value is number =>
+                typeof value === 'number' &&
+                Number.isFinite(value)
+        );
+
+    if (values.length === 0) {
+        return null;
+    }
+
+    return values.reduce(
+        (sum, value) => sum + value,
+        0
+    ) / values.length;
+};
+
+// Формування списку років з усієї історії автомобіля
+const getAvailableYears = (
+    fuelLogs: FuelLog[],
+    serviceLogs: ServiceLog[]
+): number[] => {
     const currentYear = new Date().getFullYear();
 
-    const demoRecords = [
-        { month: 6, day: 5, fuel: 2000, service: 500 },
-        { month: 7, day: 8, fuel: 2500, service: 1000 },
-        { month: 8, day: 12, fuel: 3000, service: 1500 },
-        { month: 9, day: 16, fuel: 3500, service: 2000 },
-        { month: 10, day: 20, fuel: 5000, service: 3500 },
-    ];
+    const years = new Set<number>([currentYear]);
 
-    const records = period
-        ? demoRecords.filter(
-            (record) =>
-                period.year === currentYear &&
-                record.month === period.month
-        )
-        : demoRecords;
+    [...fuelLogs, ...serviceLogs].forEach((log) => {
+        const year = Number(log.date.slice(0, 4));
 
-    const fuelCost = records.reduce(
-        (sum, record) => sum + record.fuel,
-        0
-    );
+        if (
+            Number.isInteger(year) &&
+            year > 0 &&
+            year <= currentYear
+        ) {
+            years.add(year);
+        }
+    });
 
-    const serviceCost = records.reduce(
-        (sum, record) => sum + record.service,
-        0
-    );
+    return Array.from(years).sort((a, b) => b - a);
+};
 
-    const totalCost = fuelCost + serviceCost;
+// Формування даних для графіка
+const buildChartData = (
+    fuelLogs: FuelLog[],
+    serviceLogs: ServiceLog[],
+    period: SelectedMonth | null
+): ExpenseChartPoint[] => {
+    const groups = new Map<
+        string,
+        { fuel: number; service: number }
+    >();
 
-    return {
-        analytics: {
-            total_cost: totalCost,
-            fuel_cost: fuelCost,
-            service_cost: serviceCost * 0.4,
-            parts_cost: serviceCost * 0.6,
-            current_mileage: 45200,
-            cost_per_km: records.length > 0 ? 4.2 : null,
-        },
+    // Групування витрат за днями або місяцями.
+    // Суми накопичуємо в копійках для точності.
+    const addExpense = (
+        date: string,
+        amount: number,
+        category: 'fuel' | 'service'
+    ) => {
+        const normalizedDate = date.slice(0, 10);
 
-        averageConsumption:
-            records.length > 0
-                ? isElectric
-                    ? 18.5
-                    : 7.8
-                : null,
+        if (
+            !/^\d{4}-\d{2}-\d{2}$/.test(normalizedDate) ||
+            !Number.isFinite(amount)
+        ) {
+            return;
+        }
 
-        chartData: records.map((record) => ({
-            label: period
-                ? `${String(record.day).padStart(2, '0')}.${String(
-                    record.month + 1
-                ).padStart(2, '0')}`
-                : `${shortMonthNames[record.month]} ${currentYear}`,
-            fuel: record.fuel,
-            service: record.service,
-        })),
+        const key = period
+            ? normalizedDate
+            : normalizedDate.slice(0, 7);
+
+        const group = groups.get(key) ?? {
+            fuel: 0,
+            service: 0,
+        };
+
+        group[category] += Math.round(amount * 100);
+
+        groups.set(key, group);
     };
+
+    // Витрати на пальне або заряджання
+    fuelLogs.forEach((log) => {
+        addExpense(
+            log.date,
+            Number(log.cost),
+            'fuel'
+        );
+    });
+
+    // Загальна вартість робіт та запчастин
+    serviceLogs.forEach((log) => {
+        addExpense(
+            log.date,
+            Number(log.total_cost),
+            'service'
+        );
+    });
+
+    // Сортування записів у хронологічному порядку
+    return Array.from(groups.entries())
+        .sort(([firstDate], [secondDate]) =>
+            firstDate.localeCompare(secondDate)
+        )
+        .map(([date, expenses]) => {
+            const year = date.slice(0, 4);
+            const month = Number(date.slice(5, 7)) - 1;
+
+            const label = period
+                ? `${date.slice(8, 10)}.${date.slice(5, 7)}`
+                : `${shortMonthNames[month]} ${year}`;
+
+            return {
+                label,
+                fuel: expenses.fuel / 100,
+                service: expenses.service / 100,
+            };
+        });
 };
 
 export const ReportsPage = ({
@@ -198,6 +277,9 @@ export const ReportsPage = ({
     const [reportState, setReportState] =
         useState<ReportState | null>(null);
 
+    const [historyState, setHistoryState] =
+        useState<HistoryState | null>(null);
+
     const carDropdownRef = useRef<HTMLDivElement>(null);
     const periodDropdownRef = useRef<HTMLDivElement>(null);
     const yearDropdownRef = useRef<HTMLDivElement>(null);
@@ -207,6 +289,10 @@ export const ReportsPage = ({
     );
 
     const hasCars = cars.length > 0;
+
+    const vehicleId = selectedCar
+        ? String(selectedCar.id)
+        : null;
 
     const fuelType = (
         selectedCar?.fuel_type ||
@@ -220,7 +306,7 @@ export const ReportsPage = ({
     const periodYear = selectedPeriod?.year ?? null;
 
     const requestKey = JSON.stringify([
-        selectedCarId,
+        vehicleId,
         periodMonth,
         periodYear,
         isElectric,
@@ -229,6 +315,12 @@ export const ReportsPage = ({
     const periodLabel = selectedPeriod
         ? `${monthNames[selectedPeriod.month]} ${selectedPeriod.year}`
         : 'За весь час';
+
+    // Роки доступні лише для поточного автомобіля
+    const yearsList =
+        historyState?.vehicleId === vehicleId
+            ? historyState.years
+            : [currentYear];
 
     // Закриття меню при натисканні за його межами
     useEffect(() => {
@@ -277,9 +369,9 @@ export const ReportsPage = ({
         };
     }, []);
 
-    // Отримання даних для вибраного автомобіля та періоду
+    // Отримання реальної аналітики та історії автомобіля
     useEffect(() => {
-        if (!selectedCarId || DEMO_MODE) {
+        if (!vehicleId) {
             return;
         }
 
@@ -304,66 +396,71 @@ export const ReportsPage = ({
             });
 
             try {
-                const [analytics, fuelLogs] =
+                // Паралельне завантаження трьох джерел даних
+                const [analytics, fuelLogs, serviceLogs] =
                     await Promise.all([
                         analyticsService.getAnalytics(
-                            selectedCarId,
+                            vehicleId,
                             params
                         ),
-                        fuelService.getFuelLogs(selectedCarId),
+                        fuelService.getFuelLogs(vehicleId),
+                        serviceService.getServiceLogs(vehicleId),
                     ]);
 
-                const filteredFuelLogs = fuelLogs.filter(
-                    (log) => {
-                        const date = log.date.slice(0, 10);
-
-                        return (
-                            (!params.from || date >= params.from) &&
-                            (!params.to || date <= params.to)
-                        );
-                    }
+                // Визначення років з повної історії
+                const years = getAvailableYears(
+                    fuelLogs,
+                    serviceLogs
                 );
 
-                // Середнє значення вже розрахованих
-                // бекендом показників споживання
-                const consumptionValues = filteredFuelLogs
-                    .map((log) => log.consumption_l_per_100km)
-                    .filter(
-                        (value): value is number =>
-                            typeof value === 'number' &&
-                            Number.isFinite(value)
-                    );
+                // Фільтрація записів для вибраного періоду
+                const filteredFuelLogs = filterByPeriod(
+                    fuelLogs,
+                    params
+                );
 
+                const filteredServiceLogs = filterByPeriod(
+                    serviceLogs,
+                    params
+                );
+
+                // Середня витрата пального або електроенергії
                 const averageConsumption =
-                    consumptionValues.length > 0
-                        ? consumptionValues.reduce(
-                            (sum, value) => sum + value,
-                            0
-                        ) / consumptionValues.length
-                        : null;
+                    getAverageConsumption(filteredFuelLogs);
 
+                // Формування графіка витрат
+                const chartData = buildChartData(
+                    filteredFuelLogs,
+                    filteredServiceLogs,
+                    period
+                );
+
+                // Не оновлюємо стан після зміни автомобіля
+                // або вибраного періоду
                 if (!cancelled) {
+                    setHistoryState({
+                        vehicleId,
+                        years,
+                    });
+
                     setReportState({
                         key: requestKey,
                         data: {
                             analytics,
                             averageConsumption,
-
-                            // Реальні дані графіка підключимо
-                            // після злиття гілки service-page.
-                            chartData: [],
+                            chartData,
                         },
                         isLoading: false,
                         hasError: false,
                     });
                 }
             } catch (error) {
-                console.error(
-                    'Помилка завантаження аналітики:',
-                    error
-                );
-
                 if (!cancelled) {
+                    console.error(
+                        'Помилка завантаження аналітики:',
+                        error
+                    );
+
                     setReportState({
                         key: requestKey,
                         data: null,
@@ -380,36 +477,31 @@ export const ReportsPage = ({
             cancelled = true;
         };
     }, [
-        selectedCarId,
+        vehicleId,
         periodMonth,
         periodYear,
         requestKey,
     ]);
 
-    // Не показуємо дані попереднього автомобіля
-    // або попереднього періоду
+    // Захист від відображення застарілих даних
     const currentReport =
         reportState?.key === requestKey
             ? reportState
             : null;
 
-    const reportData = !selectedCar
-        ? null
-        : DEMO_MODE
-            ? getDemoData(selectedPeriod, isElectric)
-            : currentReport?.data ?? null;
+    const reportData = selectedCar
+        ? currentReport?.data ?? null
+        : null;
 
     const isLoading =
         Boolean(selectedCar) &&
-        !DEMO_MODE &&
         (currentReport?.isLoading ?? true);
 
     const hasError =
         Boolean(selectedCar) &&
-        !DEMO_MODE &&
         (currentReport?.hasError ?? false);
 
-    // Закриваємо список років при закритті календаря
+    // Закриття списку років при закритті календаря
     useEffect(() => {
         if (openDropdown !== 'month') {
             setIsYearDropdownOpen(false);
@@ -421,6 +513,7 @@ export const ReportsPage = ({
         setSelectedCarId(carId);
         setSelectedPeriod(null);
         setPickerYear(currentYear);
+        setIsYearDropdownOpen(false);
         setOpenDropdown(null);
     };
 
@@ -440,10 +533,6 @@ export const ReportsPage = ({
         setOpenDropdown(null);
     };
 
-    // Поки використовуємо поточний рік.
-    // Після інтеграції API додамо роки з історії автомобіля.
-    const yearsList = [currentYear];
-
     return (
         <div className={styles.container}>
             {/* Заголовок сторінки */}
@@ -456,14 +545,6 @@ export const ReportsPage = ({
                     обслуговування
                 </p>
             </header>
-
-            {/* Тимчасове позначення демонстраційного режиму */}
-            {DEMO_MODE && selectedCar && (
-                <div className={styles.demoNotice}>
-                    Режим попереднього перегляду — демонстраційні
-                    дані
-                </div>
-            )}
 
             {/* Панель керування */}
             <div className={styles.controlBar}>
@@ -507,10 +588,11 @@ export const ReportsPage = ({
                                 <button
                                     type="button"
                                     key={car.id}
-                                    className={`${styles.dropdownItem} ${String(car.id) === selectedCarId
-                                        ? styles.activeItem
-                                        : ''
-                                        }`}
+                                    className={`${styles.dropdownItem} ${
+                                        String(car.id) === selectedCarId
+                                            ? styles.activeItem
+                                            : ''
+                                    }`}
                                     onClick={() =>
                                         handleCarSelect(String(car.id))
                                     }
@@ -542,7 +624,7 @@ export const ReportsPage = ({
                         onClick={() =>
                             setOpenDropdown(
                                 openDropdown === 'period' ||
-                                    openDropdown === 'month'
+                                openDropdown === 'month'
                                     ? null
                                     : 'period'
                             )
@@ -556,7 +638,7 @@ export const ReportsPage = ({
                             size={16}
                             className={
                                 openDropdown === 'period' ||
-                                    openDropdown === 'month'
+                                openDropdown === 'month'
                                     ? styles.rotatedChevron
                                     : undefined
                             }
@@ -567,10 +649,11 @@ export const ReportsPage = ({
                         <div className={styles.dropdownMenu}>
                             <button
                                 type="button"
-                                className={`${styles.dropdownItem} ${!selectedPeriod
-                                    ? styles.activeItem
-                                    : ''
-                                    }`}
+                                className={`${styles.dropdownItem} ${
+                                    !selectedPeriod
+                                        ? styles.activeItem
+                                        : ''
+                                }`}
                                 onClick={handleAllTimeSelect}
                             >
                                 <span>За весь час</span>
@@ -580,10 +663,11 @@ export const ReportsPage = ({
 
                             <button
                                 type="button"
-                                className={`${styles.dropdownItem} ${selectedPeriod
-                                    ? styles.activeItem
-                                    : ''
-                                    }`}
+                                className={`${styles.dropdownItem} ${
+                                    selectedPeriod
+                                        ? styles.activeItem
+                                        : ''
+                                }`}
                                 onClick={() => {
                                     setPickerYear(
                                         selectedPeriod?.year ?? currentYear
@@ -615,7 +699,9 @@ export const ReportsPage = ({
                                         aria-label="Вибрати рік"
                                         aria-expanded={isYearDropdownOpen}
                                         onClick={() =>
-                                            setIsYearDropdownOpen((previous) => !previous)
+                                            setIsYearDropdownOpen(
+                                                (previous) => !previous
+                                            )
                                         }
                                     >
                                         <span>{pickerYear}</span>
@@ -636,10 +722,11 @@ export const ReportsPage = ({
                                                 <button
                                                     type="button"
                                                     key={year}
-                                                    className={`${styles.yearOption} ${pickerYear === year
-                                                        ? styles.activeYear
-                                                        : ''
-                                                        }`}
+                                                    className={`${styles.yearOption} ${
+                                                        pickerYear === year
+                                                            ? styles.activeYear
+                                                            : ''
+                                                    }`}
                                                     onClick={() => {
                                                         setPickerYear(year);
                                                         setIsYearDropdownOpen(false);
@@ -662,11 +749,12 @@ export const ReportsPage = ({
                                     <button
                                         type="button"
                                         key={month}
-                                        className={`${styles.monthBtn} ${selectedPeriod?.month === index &&
+                                        className={`${styles.monthBtn} ${
+                                            selectedPeriod?.month === index &&
                                             selectedPeriod?.year === pickerYear
-                                            ? styles.activeMonth
-                                            : ''
-                                            }`}
+                                                ? styles.activeMonth
+                                                : ''
+                                        }`}
                                         onClick={() =>
                                             handleMonthSelect(index)
                                         }
@@ -693,28 +781,14 @@ export const ReportsPage = ({
 
             {/* Графік динаміки витрат */}
             <div className={styles.chartSection}>
-                {!DEMO_MODE &&
-                    selectedCar &&
-                    !isLoading &&
-                    !hasError ? (
-                    <div className={styles.pendingChart}>
-                        <h2>Динаміка витрат</h2>
-
-                        <p>
-                            Підключення історії сервісних витрат ще
-                            не завершено.
-                        </p>
-                    </div>
-                ) : (
-                    <ExpensesChart
-                        data={reportData?.chartData ?? []}
-                        isElectric={isElectric}
-                        hasCar={Boolean(selectedCar)}
-                        isFiltered={selectedPeriod !== null}
-                        isLoading={isLoading}
-                        hasError={hasError}
-                    />
-                )}
+                <ExpensesChart
+                    data={reportData?.chartData ?? []}
+                    isElectric={isElectric}
+                    hasCar={Boolean(selectedCar)}
+                    isFiltered={selectedPeriod !== null}
+                    isLoading={isLoading}
+                    hasError={hasError}
+                />
             </div>
         </div>
     );

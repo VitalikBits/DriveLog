@@ -3,7 +3,7 @@
 .statsGrid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    gap: 16px;
     width: 100%;
 }
 
@@ -16,8 +16,8 @@
     justify-content: flex-start;
     gap: 16px;
     min-width: 0;
-    min-height: 100px;
-    padding: 18px 20px;
+    min-height: 92px;
+    padding: 14px 20px;
     box-sizing: border-box;
     background-color: #ffffff;
     border: 1px solid #edf0f3;
@@ -49,7 +49,7 @@
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
-    gap: 5px;
+    gap: 4px;
     flex: 1;
     min-width: 0;
     text-align: left;
@@ -94,14 +94,37 @@
 }
 
 
+/* Адаптація для невисоких екранів */
+
+@media (min-width: 769px) and (max-height: 800px) {
+    .statsGrid {
+        gap: 12px;
+    }
+    .statCard {
+        min-height: 82px;
+        padding: 10px 18px;
+    }
+    .statContent {
+        gap: 3px;
+    }
+    .iconWrapper {
+        width: 40px;
+        height: 40px;
+    }
+    .statValue {
+        font-size: 21px;
+    }
+}
+
+
 /* Адаптація для планшетів */
 
 @media (max-width: 1024px) {
     .statsGrid {
-        gap: 16px;
+        gap: 12px;
     }
     .statCard {
-        padding: 16px;
+        padding: 12px 16px;
         gap: 12px;
     }
     .statValue {
@@ -118,7 +141,7 @@
         gap: 12px;
     }
     .statCard {
-        min-height: 96px;
+        min-height: 88px;
     }
 }
 

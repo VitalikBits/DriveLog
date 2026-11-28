@@ -196,7 +196,7 @@ export const ExpensesChart = ({
                     fontSize: 12,
                   }}
                   tickFormatter={formatAxisValue}
-                  width={65}
+                  width={80}
                   domain={[0, 'auto']}
                 />
 
