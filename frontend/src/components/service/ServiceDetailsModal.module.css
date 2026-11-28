@@ -1,0 +1,489 @@
+/* =========================================
+   ОВЕРЛЕЙ ТА МОДАЛЬНЕ ВІКНО
+   ========================================= */
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.modal {
+    position: relative;
+    width: 100%;
+    max-width: 620px;
+    max-height: calc(100dvh - 40px);
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    animation: fadeIn 0.2s ease-out;
+    box-sizing: border-box;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* Акуратна прокрутка без стандартних стрілочок */
+
+.modal::-webkit-scrollbar {
+    width: 6px;
+}
+
+.modal::-webkit-scrollbar-track {
+    background: transparent;
+    margin: 16px 0;
+}
+
+.modal::-webkit-scrollbar-thumb {
+    background-color: #d8d3d4;
+    border-radius: 10px;
+}
+
+.modal::-webkit-scrollbar-thumb:hover {
+    background-color: #bcb5b6;
+}
+
+.modal::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+
+/* =========================================
+   ЗАГОЛОВОК МОДАЛЬНОГО ВІКНА
+   ========================================= */
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 24px 28px 18px;
+    border-bottom: 1px solid #f1f3f5;
+}
+
+.title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #1a1515;
+    text-align: left;
+}
+
+.closeButton {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: #8c8585;
+    cursor: pointer;
+    padding: 4px;
+    line-height: 1;
+    flex-shrink: 0;
+    transition: color 0.15s ease;
+}
+
+.closeButton:hover {
+    color: #1a1515;
+}
+
+
+/* =========================================
+   ОСНОВНИЙ ВМІСТ
+   ========================================= */
+
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 24px 28px;
+    text-align: left;
+}
+
+
+/* =========================================
+   ЗАГОЛОВОК ЗАПИСУ
+   ========================================= */
+
+.recordHeader {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.recordInfo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+}
+
+.recordTitle {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: #1a1515;
+    overflow-wrap: anywhere;
+}
+
+.recordMeta {
+    font-size: 13px;
+    color: #8c8585;
+    line-height: 1.5;
+}
+
+.categoryBadge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 7px 12px;
+    border-radius: 8px;
+    background-color: #fdf2f4;
+    color: #8b1a2b;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* =========================================
+   РОЗДІЛЮВАЛЬНІ ЛІНІЇ
+   ========================================= */
+
+.divider {
+    width: 100%;
+    height: 1px;
+    background-color: #f1f3f5;
+    flex-shrink: 0;
+}
+
+
+/* =========================================
+   ІНФОРМАЦІЯ ПРО ОБСЛУГОВУВАННЯ
+   ========================================= */
+
+.infoGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.infoBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.label {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: #8c8585;
+}
+
+.value {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: #212529;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   ПОВНИЙ ОПИС РОБІТ
+   ========================================= */
+
+.descriptionBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.description {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.65;
+    color: #212529;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   ВАРТІСТЬ ОБСЛУГОВУВАННЯ
+   ========================================= */
+
+.costValue {
+    font-size: 16px;
+    font-weight: 600;
+    color: #212529;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.totalBox {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px solid #e9ecef;
+    border-radius: 10px;
+    background-color: #f8f9fa;
+}
+
+.totalLabel {
+    font-size: 14px;
+    font-weight: 600;
+    color: #495057;
+}
+
+.totalValue {
+    font-size: 18px;
+    font-weight: 700;
+    color: #8b1a2b;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   СТАТУС СКИДАННЯ ІНТЕРВАЛУ ТО
+   ========================================= */
+
+.maintenanceRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.maintenanceLabel {
+    font-size: 14px;
+    font-weight: 600;
+    color: #212529;
+}
+
+.statusBadge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+
+.statusYes {
+    background-color: #dcfce7;
+    color: #15803d;
+}
+
+.statusNo {
+    background-color: #f1f3f5;
+    color: #6b7280;
+}
+
+
+/* =========================================
+   ФУТЕР ТА КНОПКИ
+   ========================================= */
+
+.footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 20px 28px 24px;
+    border-top: 1px solid #f1f3f5;
+}
+
+.cancelButton,
+.editButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 10px 24px;
+    border: none;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background 0.15s ease;
+}
+
+.cancelButton {
+    background-color: #f1f3f5;
+    color: #495057;
+}
+
+.cancelButton:hover {
+    background-color: #e9ecef;
+}
+
+.editButton {
+    padding: 10px 28px;
+    background-color: #8b1a2b;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(139, 26, 43, 0.25);
+}
+
+.editButton:hover {
+    background-color: #721422;
+}
+
+.editButton svg {
+    flex-shrink: 0;
+}
+
+.closeButton:focus-visible,
+.cancelButton:focus-visible,
+.editButton:focus-visible {
+    outline: 2px solid #8b1a2b;
+    outline-offset: 3px;
+}
+
+
+/* =========================================
+   АДАПТИВНІСТЬ
+   ========================================= */
+
+@media (max-width: 768px) {
+    .overlay {
+        padding: 16px;
+    }
+    .modal {
+        max-height: calc(100dvh - 32px);
+        border-radius: 16px;
+    }
+    .header {
+        padding: 20px 22px 16px;
+    }
+    .content {
+        padding: 20px 22px;
+        gap: 18px;
+    }
+    .footer {
+        padding: 18px 22px 20px;
+    }
+}
+
+
+/* Смартфони */
+
+@media (max-width: 540px) {
+    .overlay {
+        padding: 12px;
+    }
+    .modal {
+        max-height: calc(100dvh - 24px);
+        border-radius: 14px;
+    }
+    .header {
+        padding: 18px 16px 14px;
+    }
+    .title {
+        font-size: 18px;
+    }
+    .content {
+        padding: 18px 16px;
+        gap: 18px;
+    }
+    .recordHeader {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .recordTitle {
+        font-size: 16px;
+    }
+    .infoGrid {
+        gap: 16px;
+    }
+    .totalBox {
+        padding: 12px;
+    }
+    .totalValue {
+        font-size: 17px;
+    }
+    .footer {
+        padding: 16px;
+        gap: 10px;
+    }
+    .cancelButton,
+    .editButton {
+        flex: 1;
+        min-height: 44px;
+        padding: 12px 10px;
+        font-size: 13px;
+    }
+}
+
+
+/* Дуже вузькі екрани */
+
+@media (max-width: 360px) {
+    .infoGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+}
+
+
+/* Невелика висота екрана */
+
+@media (max-height: 700px) {
+    .overlay {
+        align-items: flex-start;
+    }
+}
+
+
+/* Зменшення анімацій */
+
+@media (prefers-reduced-motion: reduce) {
+    .modal {
+        animation: none;
+    }
+    .closeButton,
+    .cancelButton,
+    .editButton {
+        transition: none;
+    }
+}
