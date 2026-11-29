@@ -65,37 +65,37 @@ export const ExpensesChart = ({
   // Визначаємо поточний стан графіка
   const emptyState = !hasCar
     ? {
-        icon: CarFront,
-        title: 'Автомобілів ще немає',
-        description:
-          'Спочатку додайте автомобіль у гаражі, щоб переглядати аналітику витрат',
-      }
+      icon: CarFront,
+      title: 'Автомобілів ще немає',
+      description:
+        'Спочатку додайте автомобіль у гаражі, щоб переглядати аналітику витрат',
+    }
     : isLoading
       ? {
-          icon: LoaderCircle,
-          title: 'Завантаження даних...',
-          description: 'Отримуємо аналітику витрат автомобіля',
-        }
+        icon: LoaderCircle,
+        title: 'Завантаження даних...',
+        description: 'Отримуємо аналітику витрат автомобіля',
+      }
       : hasError
         ? {
-            icon: AlertCircle,
-            title: 'Не вдалося завантажити дані',
-            description: 'Спробуйте оновити сторінку пізніше',
-          }
+          icon: AlertCircle,
+          title: 'Не вдалося завантажити дані',
+          description: 'Спробуйте оновити сторінку пізніше',
+        }
         : data.length === 0
           ? isFiltered
             ? {
-                icon: SearchX,
-                title: 'За вибраний період даних немає',
-                description:
-                  'Спробуйте вибрати інший період, щоб переглянути аналітику витрат',
-              }
+              icon: SearchX,
+              title: 'За вибраний період даних немає',
+              description:
+                'Спробуйте вибрати інший період, щоб переглянути аналітику витрат',
+            }
             : {
-                icon: ChartNoAxesColumn,
-                title: 'Даних для графіка ще немає',
-                description:
-                  'Додайте заправки або записи ТО, щоб переглядати динаміку витрат',
-              }
+              icon: ChartNoAxesColumn,
+              title: 'Даних для графіка ще немає',
+              description:
+                'Додайте заправки або записи ТО, щоб переглядати динаміку витрат',
+            }
           : null;
 
   return (
@@ -157,7 +157,11 @@ export const ExpensesChart = ({
           >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
-                data={data}
+                data={data.map((point) => ({
+                  ...point,
+                  fuel: point.fuel === 0 ? null : point.fuel,
+                  service: point.service === 0 ? null : point.service,
+                }))}
                 margin={{
                   top: 12,
                   right: 12,
@@ -210,14 +214,17 @@ export const ExpensesChart = ({
                     backgroundColor: '#ffffff',
                     border: '1px solid #e5e7eb',
                     borderRadius: '10px',
-                    boxShadow:
-                      '0 4px 12px rgba(0, 0, 0, 0.08)',
+                    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.08)',
                     fontSize: '13px',
                   }}
                   labelStyle={{
                     color: '#351019',
                     fontWeight: 600,
                     marginBottom: '6px',
+                  }}
+                  itemStyle={{
+                    color: '#351019',
+                    fontWeight: 500,
                   }}
                 />
 
@@ -235,7 +242,7 @@ export const ExpensesChart = ({
                 <Bar
                   dataKey="service"
                   name="Сервіс"
-                  fill="#f8dfe4"
+                  fill="#d98b9c"
                   radius={[4, 4, 0, 0]}
                   maxBarSize={24}
                   animationDuration={400}
