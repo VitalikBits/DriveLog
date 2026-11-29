@@ -6,6 +6,7 @@ import { env } from './config/env.js';
 import { healthRouter } from './routes/health.routes.js';
 import { authRouter } from './routes/auth.routes.js';
 import { vehiclesRouter } from './routes/vehicles.routes.js';
+import { placesRouter } from './routes/places.routes.js';
 import { errorHandler, notFound } from './middleware/error-handler.js';
 
 export const app = express();
@@ -17,5 +18,6 @@ app.use(cookieParser());
 app.use('/api', healthRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/vehicles', vehiclesRouter);
+app.use('/api/places', placesRouter);
 app.use(notFound);
 app.use(errorHandler);
