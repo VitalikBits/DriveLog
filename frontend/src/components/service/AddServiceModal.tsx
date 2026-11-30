@@ -1,7 +1,9 @@
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import type { FormEvent } from 'react';
 import styles from './AddServiceModal.module.css';
+import { fuelService } from '../../services/fuelService';
+import { serviceService } from '../../services/serviceService';
 
 import type { Vehicle } from '../../types/vehicle.types';
 
@@ -17,13 +19,13 @@ const categories: {
   value: ServiceCategory;
   label: string;
 }[] = [
-  { value: 'OIL', label: 'Олива' },
-  { value: 'BRAKES', label: 'Гальма' },
-  { value: 'SUSPENSION', label: 'Підвіска' },
-  { value: 'PARTS', label: 'Запчастини' },
-  { value: 'LABOR', label: 'Роботи' },
-  { value: 'OTHER', label: 'Інше' },
-];
+    { value: 'OIL', label: 'Олива' },
+    { value: 'BRAKES', label: 'Гальма' },
+    { value: 'SUSPENSION', label: 'Підвіска' },
+    { value: 'PARTS', label: 'Запчастини' },
+    { value: 'LABOR', label: 'Роботи' },
+    { value: 'OTHER', label: 'Інше' },
+  ];
 
 // Назви місяців для календаря
 const monthNames = [
@@ -89,6 +91,32 @@ const formatNumber = (value: number) =>
 // Перетворення грошового значення
 const parseMoney = (value: string) =>
   Number(value.trim().replace(',', '.'));
+
+type MileageRecord = { date: string; mileage: number };
+
+const getMileageError = (value: string, currentMileage?: number) => {
+  const text = value.trim();
+  const number = Number(text);
+  if (!text) return 'Вкажіть пробіг';
+  if (!/^\d+$/.test(text) || !Number.isSafeInteger(number) || number < 0)
+    return 'Введіть ціле невід’ємне число';
+  if (number > 2147483647)
+    return 'Перевищено максимально допустимий пробіг';
+  if (currentMileage !== undefined && number < currentMileage)
+    return `Пробіг не може бути меншим за поточний (${formatNumber(currentMileage)} км)`;
+  return '';
+};
+
+const getChronologyError = (history: MileageRecord[], date: string, mileage: number) => {
+  const conflict = history.find(log => {
+    const logDate = log.date.slice(0, 10);
+    return (logDate < date && log.mileage > mileage) ||
+      (logDate > date && log.mileage < mileage);
+  });
+  return conflict
+    ? `Пробіг суперечить запису від ${formatDisplayDate(conflict.date.slice(0, 10))} (${formatNumber(conflict.mileage)} км).`
+    : '';
+};
 
 export const AddServiceModal = (
   props: AddServiceModalProps
@@ -165,6 +193,39 @@ export const AddServiceModal = (
     car => car.id === vehicleId
   );
 
+  const [history, setHistory] = useState<{
+    vehicleId: string;
+    records: MileageRecord[];
+  } | null>(null);
+  const [historyFailedId, setHistoryFailedId] = useState<string | null>(null);
+  const [mileageTouched, setMileageTouched] = useState(false);
+
+  useEffect(() => {
+    if (isEdit || !vehicleId) return;
+    let cancelled = false;
+    setHistory(null);
+    setHistoryFailedId(null);
+    Promise.all([
+      fuelService.getFuelLogs(vehicleId),
+      serviceService.getServiceLogs(vehicleId),
+    ]).then(([fuelLogs, serviceLogs]) => {
+      if (!cancelled) setHistory({ vehicleId, records: [...fuelLogs, ...serviceLogs] });
+    }).catch(error => {
+      if (!cancelled) {
+        console.error('Помилка завантаження історії пробігу:', error);
+        setHistoryFailedId(vehicleId);
+      }
+    });
+    return () => { cancelled = true; };
+  }, [isEdit, vehicleId]);
+
+  const liveMileageError = !isEdit && mileageTouched && mileage.trim()
+    ? getMileageError(mileage, selectedCar?.current_mileage) ||
+    (history?.vehicleId === vehicleId
+      ? getChronologyError(history.records, date, Number(mileage)) : '')
+    : '';
+  const displayedMileageError = errors.mileage || liveMileageError;
+
   const isElectric =
     selectedCar?.fuel_type === 'ELECTRIC';
 
@@ -209,15 +270,11 @@ export const AddServiceModal = (
   const handleVehicleChange = (id: string) => {
     setVehicleId(id);
     setMileage('');
+    setMileageTouched(false);
     setOpenDropdown(null);
 
-    setErrors(prev => {
-      const next = { ...prev };
-      delete next.vehicleId;
-      delete next.mileage;
-      delete next.submit;
-      return next;
-    });
+    // Очищення всіх помилок при зміні автомобіля
+    setErrors({});
   };
 
   // Закриття форми
@@ -283,24 +340,9 @@ export const AddServiceModal = (
       }
 
       // Перевірка пробігу
-      const mileageNumber = Number(mileage);
+      const mileageError = getMileageError(mileage, selectedCar?.current_mileage);
+      if (mileageError) newErrors.mileage = mileageError;
 
-      if (!mileage.trim()) {
-        newErrors.mileage = 'Вкажіть пробіг';
-      } else if (
-        !Number.isSafeInteger(mileageNumber) ||
-        mileageNumber < 0
-      ) {
-        newErrors.mileage =
-          'Введіть ціле невід’ємне число';
-      } else if (
-        selectedCar &&
-        mileageNumber < selectedCar.current_mileage
-      ) {
-        newErrors.mileage =
-          `Пробіг не може бути меншим за поточний ` +
-          `(${formatNumber(selectedCar.current_mileage)} км)`;
-      }
     }
 
     // Перевірка категорії
@@ -376,6 +418,32 @@ export const AddServiceModal = (
           commonData
         );
       } else {
+        // Перевіряємо актуальну історію вибраного автомобіля
+        const history = await Promise.all([
+          fuelService.getFuelLogs(vehicleId),
+          serviceService.getServiceLogs(vehicleId),
+        ]).catch(error => {
+          console.error('Помилка перевірки історії:', error);
+          return null;
+        });
+
+        if (!history) {
+          setErrors(prev => ({
+            ...prev,
+            submit: 'Не вдалося перевірити історію пробігу. Спробуйте ще раз.',
+          }));
+          return;
+        }
+
+        const [fuelLogs, serviceLogs] = history;
+        setHistory({ vehicleId, records: [...fuelLogs, ...serviceLogs] });
+        const mileageNumber = Number(mileage);
+        const chronologyError = getChronologyError([...fuelLogs, ...serviceLogs], date, mileageNumber);
+        if (chronologyError) {
+          setErrors(prev => ({ ...prev, mileage: chronologyError }));
+          return;
+        }
+
         // Повний payload для POST
         await props.onSave(vehicleId, {
           ...commonData,
@@ -682,6 +750,7 @@ export const AddServiceModal = (
                                   setDate(cellDate);
                                   setOpenDropdown(null);
                                   clearError('date');
+                                  clearError('mileage');
                                 }}
                               >
                                 {day}
@@ -781,9 +850,8 @@ export const AddServiceModal = (
 
                 <input
                   id="service-mileage"
-                  type="number"
-                  min={selectedCar?.current_mileage ?? 0}
-                  step="1"
+                  type="text"
+                  inputMode="numeric"
                   disabled={isEdit}
                   placeholder={
                     selectedCar
@@ -791,18 +859,26 @@ export const AddServiceModal = (
                       : 'Наприклад, 45200'
                   }
                   className={`${styles.input}
-                    ${errors.mileage
+                    ${displayedMileageError
                       ? styles.inputError : ''}`}
                   value={mileage}
                   onChange={event => {
                     setMileage(event.target.value);
+                    setMileageTouched(true);
                     clearError('mileage');
                   }}
                 />
 
-                {errors.mileage && (
+                {!isEdit && mileageTouched && mileage.trim() && !displayedMileageError && history?.vehicleId !== vehicleId && (
+                  <span role="status">
+                    {historyFailedId === vehicleId
+                      ? 'Історія недоступна. Повторимо перевірку при збереженні.'
+                      : 'Перевіряємо історію пробігу...'}
+                  </span>
+                )}
+                {displayedMileageError && (
                   <span className={styles.errorText}>
-                    {errors.mileage}
+                    {displayedMileageError}
                   </span>
                 )}
               </div>
