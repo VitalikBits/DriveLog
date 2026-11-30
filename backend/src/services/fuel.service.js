@@ -1,5 +1,6 @@
 import { calculateFuelConsumption } from '../utils/fuel-consumption.js';
 import { prisma } from '../config/prisma.js';
+import { isMileageChronologicallyValid } from '../utils/mileage-chronology.js';
 
 export class FuelLogError extends Error {
   constructor(code) { super(code); this.code = code; }
@@ -45,10 +46,14 @@ export async function createFuelLog(userId, vehicleId, data) {
       if (!vehicle) throw new FuelLogError('NOT_FOUND');
       throw new FuelLogError('INVALID_MILEAGE');
     }
+    const date = new Date(`${data.date}T00:00:00.000Z`);
+    if (!await isMileageChronologicallyValid(tx, vehicleId, date, data.mileage)) {
+      throw new FuelLogError('INCONSISTENT_MILEAGE');
+    }
     return tx.fuelLog.create({
       data: {
         vehicleId,
-        date: new Date(`${data.date}T00:00:00.000Z`),
+        date,
         mileage: data.mileage,
         liters: data.liters,
         pricePerLiter: data.price_per_liter ?? null,
