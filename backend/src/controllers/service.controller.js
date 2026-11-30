@@ -14,6 +14,8 @@ function handle(error, res, next) {
   if (error instanceof ServiceLogError) {
     if (error.code === 'NOT_FOUND' || error.code === 'LOG_NOT_FOUND')
       return fail(res, 404, 'NOT_FOUND', 'Service resource not found');
+    if (error.code === 'INCONSISTENT_MILEAGE')
+      return fail(res, 422, 'VALIDATION_ERROR', 'Mileage conflicts with dated fuel/service history');
     if (error.code === 'INVALID_MILEAGE')
       return fail(res, 422, 'VALIDATION_ERROR', 'Mileage must not be lower than current vehicle mileage');
   }
