@@ -14,7 +14,7 @@ export default function App() {
   const [isLogin, setIsLogin] = useState(true);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
-  type Tab = 'garage' | 'fuel' | 'service' | 'reports' | 'settings';
+  type Tab = 'garage' | 'fuel' | 'service' | 'reports';
 
   const [activeTab, setActiveTab] = useState<Tab>(() => {
     const savedTab = sessionStorage.getItem('activeTab');
@@ -23,8 +23,7 @@ export default function App() {
       savedTab === 'garage' ||
       savedTab === 'fuel' ||
       savedTab === 'service' ||
-      savedTab === 'reports' ||
-      savedTab === 'settings'
+      savedTab === 'reports'
     ) {
       return savedTab;
     }
@@ -370,7 +369,6 @@ export default function App() {
             />
         )}
         {activeTab === 'reports' && <div style={{ padding: '40px' }}><h2>Звіти</h2></div>}
-        {activeTab === 'settings' && <div style={{ padding: '40px' }}><h2>Налаштування</h2></div>}
       </div>
     </div>
   );

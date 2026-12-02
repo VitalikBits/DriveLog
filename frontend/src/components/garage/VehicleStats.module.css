@@ -1,71 +1,188 @@
+/* Контейнер статистики автомобіля */
+
 .statsContainer {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
     gap: 16px;
     width: 100%;
+    min-width: 0;
     margin-top: 16px;
+    box-sizing: border-box;
 }
 
+
+/* Окрема картка статистики */
+
 .statCard {
-    background-color: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    padding: 16px;
-    flex: 1;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     display: flex;
     flex-direction: column;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background-color: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    box-sizing: border-box;
 }
+
+
+/* Заголовок картки */
 
 .statHeader {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
+    min-width: 0;
     margin-bottom: 12px;
 }
 
 .iconRed {
+    flex-shrink: 0;
     color: #8b0000;
 }
 
 .statLabel {
-    font-size: 12px;
+    min-width: 0;
     color: #6b7280;
+    font-size: 12px;
     font-weight: 500;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
 }
+
+
+/* Основна інформація */
 
 .statBody {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    min-width: 0;
 }
 
 .statValue {
+    max-width: 100%;
+    margin-bottom: 4px;
+    color: #111827;
     font-size: 17px;
     font-weight: 700;
-    color: #111827;
-    margin-bottom: 4px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+
+/* Додаткова інформація */
+
+.statSubtext,
+.statSubtextGreen,
+.statSubtextOrange,
+.statSubtextRed {
+    max-width: 100%;
+    font-size: 11px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
 }
 
 .statSubtext {
-    font-size: 11px;
     color: #9ca3af;
 }
 
+
+/* Позитивний стан */
+
 .statSubtextGreen {
-    font-size: 11px;
     color: #059669;
     font-weight: 500;
 }
 
+
+/* Попередження */
+
 .statSubtextOrange {
-    font-size: 11px;
     color: #c56a08;
     font-weight: 500;
 }
 
+
+/* Помилка або необхідність ТО */
+
 .statSubtextRed {
-    font-size: 11px;
     color: #dc2626;
     font-weight: 500;
+}
+
+
+/* Адаптація для планшетів */
+
+@media (max-width: 1050px) {
+    .statsContainer {
+        gap: 12px;
+        margin-top: 8px;
+    }
+    .statCard {
+        padding: 14px;
+    }
+    .statHeader {
+        justify-content: flex-start;
+        align-items: flex-start;
+        margin-bottom: 10px;
+    }
+    .statHeader svg {
+        margin-top: 1px;
+    }
+}
+
+
+/* Адаптація для мобільних пристроїв */
+
+@media (max-width: 768px) {
+    .statsContainer {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        margin-top: 0;
+    }
+    .statCard {
+        padding: 16px;
+    }
+    .statHeader {
+        justify-content: flex-start;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+    .statHeader svg {
+        width: 16px;
+        height: 16px;
+        margin-top: 0;
+    }
+    .statLabel {
+        font-size: 13px;
+    }
+    .statValue {
+        font-size: 18px;
+        margin-bottom: 4px;
+    }
+    .statSubtext,
+    .statSubtextGreen,
+    .statSubtextOrange,
+    .statSubtextRed {
+        font-size: 12px;
+    }
+}
+
+
+/* Адаптація для вузьких екранів */
+
+@media (max-width: 420px) {
+    .statsContainer {
+        gap: 10px;
+    }
+    .statCard {
+        padding: 14px;
+    }
+    .statValue {
+        font-size: 17px;
+    }
 }
