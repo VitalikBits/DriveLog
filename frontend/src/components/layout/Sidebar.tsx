@@ -1,10 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Home, Fuel, Wrench, BarChart2, LogOut, User } from 'lucide-react';
+import { Home, Fuel, Zap, Wrench, BarChart2, LogOut, User } from 'lucide-react';
 import { ProfileModal } from './ProfileModal';
 import styles from './Sidebar.module.css';
 
 interface SidebarProps {
   activeTab?: string;
+  isElectric?: boolean;
   onTabChange?: (tab: 'garage' | 'fuel' | 'service' | 'reports') => void;
   onLogout?: () => void;
   userName?: string;
@@ -21,6 +22,7 @@ interface SidebarProps {
 
 export const Sidebar: React.FC<SidebarProps> = ({
   activeTab = 'garage',
+  isElectric = false,
   onTabChange,
   onLogout,
   userName = '',
@@ -113,8 +115,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             className={`${styles.navItem} ${activeTab === 'fuel' ? styles.active : ''}`}
             onClick={() => onTabChange?.('fuel')}
           >
-            <Fuel size={18} />
-            <span>Заправки</span>
+            {isElectric ? <Zap size={18} /> : <Fuel size={18} />}
+            <span>{isElectric ? 'Зарядки' : 'Заправки'}</span>
           </button>
 
           <button
