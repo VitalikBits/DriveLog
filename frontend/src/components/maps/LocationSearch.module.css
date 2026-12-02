@@ -1,0 +1,380 @@
+/* Загальний контейнер пошуку */
+
+.locationSearch {
+    position: relative;
+    width: 100%;
+}
+
+
+/* Форма пошуку */
+
+.searchForm {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+
+/* Контейнер поля введення */
+
+.inputWrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    min-height: 40px;
+    gap: 10px;
+    padding: 0 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #6b7280;
+    transition: border-color 0.2s ease;
+    box-sizing: border-box;
+}
+
+.inputWrapper:focus-within {
+    border-color: #94132f;
+}
+
+.inputWrapper>svg {
+    flex-shrink: 0;
+}
+
+
+/* Поле введення адреси */
+
+.inputWrapper input {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #1f2937;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.inputWrapper input::placeholder {
+    color: #9ca3af;
+}
+
+.inputWrapper input:disabled {
+    cursor: not-allowed;
+}
+
+
+/* Кнопка очищення поля */
+
+.clearButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #9ca3af;
+    cursor: pointer;
+}
+
+.clearButton:hover {
+    background-color: #f3f4f6;
+    color: #374151;
+}
+
+
+/* Спільні стилі основних кнопок */
+
+.searchButton,
+.currentButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    gap: 8px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid #94132f;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+
+/* Кнопка пошуку */
+
+.searchButton {
+    background-color: #94132f;
+    color: #ffffff;
+}
+
+.searchButton:hover:not(:disabled) {
+    background-color: #7c1028;
+    border-color: #7c1028;
+}
+
+
+/* Кнопка поточної геолокації */
+
+.currentButton {
+    background-color: #ffffff;
+    color: #94132f;
+}
+
+.currentButton:hover:not(:disabled) {
+    background-color: #fce7eb;
+}
+
+
+/* Неактивні кнопки */
+
+.searchButton:disabled,
+.currentButton:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+
+/* Випадаючий список адрес */
+
+.results {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background-color: #ffffff;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+
+/* Заголовок результатів */
+
+.resultsHeader {
+    padding: 12px 16px;
+    border-bottom: 1px solid #f3f4f6;
+    color: #6b7280;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+
+/* Список знайдених адрес */
+
+.resultsList {
+    max-height: 320px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+    scrollbar-width: thin;
+    scrollbar-color: #d1d5db transparent;
+}
+
+.resultsList::-webkit-scrollbar {
+    width: 6px;
+}
+
+.resultsList::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.resultsList::-webkit-scrollbar-thumb {
+    background-color: #d1d5db;
+    border-radius: 10px;
+}
+
+.resultsList::-webkit-scrollbar-thumb:hover {
+    background-color: #9ca3af;
+}
+
+.resultsList::-webkit-scrollbar-button {
+    display: none;
+}
+
+
+/* Окремий результат пошуку */
+
+.result {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 10px;
+    padding: 10px 14px;
+    border: none;
+    background-color: #ffffff;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.result:hover,
+.result:focus-visible {
+    background-color: #fce7eb;
+}
+
+.result>svg {
+    flex-shrink: 0;
+}
+
+.result>svg:first-child {
+    color: #94132f;
+}
+
+.result>svg:last-child {
+    color: #9ca3af;
+}
+
+
+/* Назва та повна адреса */
+
+.resultText {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    gap: 3px;
+}
+
+.resultText strong {
+    color: #1f2937;
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.resultText span {
+    color: #6b7280;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+
+/* Відсутність результатів */
+
+.resultsEmpty {
+    padding: 20px 16px;
+    color: #6b7280;
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+
+/* Атрибуція OpenStreetMap */
+
+.resultsFooter {
+    padding: 10px 16px;
+    border-top: 1px solid #f3f4f6;
+    background-color: #f9fafb;
+    color: #6b7280;
+    font-size: 11px;
+}
+
+.resultsFooter a {
+    color: #6b7280;
+    text-decoration: underline;
+}
+
+
+/* Повідомлення про помилку */
+
+.searchError {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    background-color: #fef2f2;
+    color: #b91c1c;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+
+/* Індикатор завантаження */
+
+.spinner {
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* Клавіатурна навігація */
+
+.searchButton:focus-visible,
+.currentButton:focus-visible,
+.clearButton:focus-visible {
+    outline: 2px solid #94132f;
+    outline-offset: 3px;
+}
+
+.result:focus-visible {
+    outline: 2px solid #94132f;
+    outline-offset: -2px;
+}
+
+
+/* Адаптація для планшетів */
+
+@media (max-width: 1024px) {
+    .searchButton,
+    .currentButton {
+        padding: 0 14px;
+    }
+}
+
+
+/* Адаптація для мобільних пристроїв */
+
+@media (max-width: 768px) {
+    .searchForm {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .inputWrapper {
+        flex: 1 1 100%;
+    }
+    .searchButton,
+    .currentButton {
+        flex: 1;
+    }
+    .resultsList {
+        max-height: 260px;
+    }
+}
+
+
+/* Дуже вузькі екрани */
+
+@media (max-width: 380px) {
+    .searchButton,
+    .currentButton {
+        flex: 1 1 100%;
+    }
+}

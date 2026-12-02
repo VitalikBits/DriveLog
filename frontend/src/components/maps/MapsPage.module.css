@@ -1,0 +1,197 @@
+/* Основний контейнер сторінки */
+
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: 1200px;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    margin: 0 auto;
+    padding: 20px 28px 24px;
+    box-sizing: border-box;
+    text-align: left;
+}
+
+
+/* Заголовок сторінки */
+
+.header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex-shrink: 0;
+    gap: 4px;
+    text-align: left;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+    color: #1a1515;
+    text-align: left;
+}
+
+.header p {
+    margin: 0;
+    font-size: 13px;
+    color: #8c8585;
+    line-height: 1.5;
+    text-align: left;
+}
+
+
+/* Верхня панель пошуку та фільтрації */
+
+.controls {
+    position: relative;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: 14px;
+    padding: 16px 20px;
+    border: 1px solid #edf0f3;
+    border-radius: 16px;
+    background-color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    box-sizing: border-box;
+}
+
+
+/* Розділювач між пошуком та фільтрами */
+
+.divider {
+    width: 100%;
+    height: 1px;
+    flex-shrink: 0;
+    background-color: #edf0f3;
+}
+
+
+/* Основна область: список та карта */
+
+.content {
+    display: grid;
+    grid-template-columns: minmax(280px, 1fr) minmax(0, 2.2fr);
+    grid-template-rows: minmax(0, 1fr);
+    flex: 1;
+    gap: 20px;
+    width: 100%;
+    min-width: 0;
+    min-height: 400px;
+}
+
+
+/* Контейнер інтерактивної карти */
+
+.mapPanel {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 16px;
+}
+
+
+/* Фокус при керуванні клавіатурою */
+
+.page button:focus-visible {
+    outline: 2px solid #8b1a2b;
+    outline-offset: 3px;
+}
+
+
+/* =========================================
+   АДАПТИВНІСТЬ
+   ========================================= */
+
+
+/* Невеликі ноутбуки */
+
+@media (max-width: 1200px) {
+    .content {
+        grid-template-columns: minmax(260px, 1fr) minmax(0, 1.8fr);
+        gap: 16px;
+    }
+}
+
+
+/* Планшети та компактні екрани */
+
+@media (max-width: 1024px) {
+    .page {
+        padding: 16px 20px 24px;
+    }
+    .controls {
+        padding: 14px 16px;
+        gap: 12px;
+    }
+    .content {
+        grid-template-columns: minmax(240px, 1fr) minmax(0, 1.5fr);
+    }
+}
+
+
+/* Низькі екрани */
+
+@media (max-height: 720px) and (min-width: 769px) {
+    .page {
+        height: auto;
+        min-height: 100%;
+    }
+    .content {
+        flex: none;
+        height: 400px;
+    }
+}
+
+
+/* Смартфони */
+
+@media (max-width: 768px) {
+    .page {
+        height: auto;
+        min-height: 100%;
+        padding: 16px 12px 24px;
+        gap: 16px;
+    }
+    .header h1 {
+        font-size: 23px;
+    }
+    .header p {
+        font-size: 12px;
+    }
+    .controls {
+        padding: 14px;
+        border-radius: 14px;
+    }
+    .content {
+        display: flex;
+        flex-direction: column;
+        flex: none;
+        height: auto;
+        min-height: 0;
+        gap: 16px;
+    }
+    .mapPanel {
+        order: -1;
+        height: 420px;
+        border-radius: 14px;
+    }
+}
+
+
+/* Дуже вузькі екрани */
+
+@media (max-width: 480px) {
+    .mapPanel {
+        height: 360px;
+    }
+}

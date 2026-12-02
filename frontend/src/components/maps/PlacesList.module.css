@@ -1,0 +1,289 @@
+/* Основний контейнер списку */
+
+.list {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: 20px;
+    gap: 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    background-color: #ffffff;
+    box-sizing: border-box;
+}
+
+
+/* Заголовок списку */
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    gap: 12px;
+}
+
+.header h2 {
+    margin: 0;
+    color: #1f2937;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+
+/* Лічильник знайдених об'єктів */
+
+.count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    min-height: 28px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background-color: #fce7eb;
+    color: #94132f;
+    font-size: 13px;
+    font-weight: 600;
+    box-sizing: border-box;
+}
+
+
+/* Поле пошуку за назвою */
+
+.search {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 10px;
+    min-height: 42px;
+    padding: 0 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #9ca3af;
+    transition: border-color 0.2s ease;
+}
+
+.search:focus-within {
+    border-color: #94132f;
+}
+
+.search>svg {
+    flex-shrink: 0;
+}
+
+.search input {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #1f2937;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.search input::placeholder {
+    color: #9ca3af;
+}
+
+.search input:disabled {
+    cursor: not-allowed;
+}
+
+
+/* Очищення пошукового запиту */
+
+.clearButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #9ca3af;
+    cursor: pointer;
+}
+
+.clearButton:hover {
+    background-color: #f3f4f6;
+    color: #374151;
+}
+
+
+/* Прокручувана частина списку */
+
+.content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #d1d5db transparent;
+}
+
+
+/* Контейнер карток */
+
+.cards {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 1px 3px 1px 1px;
+}
+
+
+/* Спільний контейнер для всіх станів */
+
+.state {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 260px;
+    padding: 24px 12px;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.state h3 {
+    margin: 0;
+    color: #1f2937;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.state p {
+    max-width: 260px;
+    margin: 0;
+    color: #6b7280;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+
+/* Іконки станів */
+
+.stateIcon {
+    color: #94132f;
+}
+
+.warningIcon {
+    color: #d97706;
+}
+
+.errorIcon {
+    color: #dc2626;
+}
+
+
+/* Кнопки в порожніх станах */
+
+.stateButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    margin-top: 6px;
+    padding: 10px 18px;
+    border: 1px solid #94132f;
+    border-radius: 8px;
+    background-color: #94132f;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.stateButton:hover {
+    background-color: #7c1028;
+    border-color: #7c1028;
+}
+
+
+/* Індикатор завантаження */
+
+.spinner {
+    color: #94132f;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* Клавіатурна навігація */
+
+.clearButton:focus-visible,
+.stateButton:focus-visible {
+    outline: 2px solid #94132f;
+    outline-offset: 3px;
+}
+
+
+/* Зменшення анімацій за налаштуваннями користувача */
+
+@media (prefers-reduced-motion: reduce) {
+    .spinner {
+        animation-duration: 2s;
+    }
+}
+
+
+/* Адаптація для планшетів */
+
+@media (max-width: 1024px) {
+    .list {
+        padding: 16px;
+        gap: 14px;
+    }
+    .header h2 {
+        font-size: 16px;
+    }
+}
+
+
+/* Адаптація для мобільних пристроїв */
+
+@media (max-width: 768px) {
+    .list {
+        height: auto;
+        max-height: 480px;
+        padding: 14px;
+        border-radius: 12px;
+    }
+    .content {
+        max-height: 350px;
+    }
+    .state {
+        min-height: 220px;
+        padding: 20px 10px;
+    }
+    .cards {
+        gap: 10px;
+    }
+}

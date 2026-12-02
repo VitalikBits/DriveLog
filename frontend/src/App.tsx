@@ -4,6 +4,7 @@ import RegisterForm from './components/auth/RegisterForm';
 import { GaragePage } from './components/garage/GaragePage';
 import { FuelPage } from './components/fuel/FuelPage';
 import { ServicePage } from './components/service/ServicePage';
+import MapsPage from './components/maps/MapsPage';
 import { Sidebar } from './components/layout/Sidebar';
 import './App.css';
 import { authService } from './services/authService';
@@ -14,7 +15,13 @@ export default function App() {
   const [isLogin, setIsLogin] = useState(true);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
-  type Tab = 'garage' | 'fuel' | 'service' | 'reports' | 'settings';
+  type Tab =
+    | 'garage'
+    | 'fuel'
+    | 'service'
+    | 'reports'
+    | 'maps'
+    | 'settings';
 
   const [activeTab, setActiveTab] = useState<Tab>(() => {
     const savedTab = sessionStorage.getItem('activeTab');
@@ -24,6 +31,7 @@ export default function App() {
       savedTab === 'fuel' ||
       savedTab === 'service' ||
       savedTab === 'reports' ||
+      savedTab === 'maps' ||
       savedTab === 'settings'
     ) {
       return savedTab;
@@ -369,8 +377,19 @@ export default function App() {
               onCarsUpdated={refreshCars}
             />
         )}
-        {activeTab === 'reports' && <div style={{ padding: '40px' }}><h2>Звіти</h2></div>}
-        {activeTab === 'settings' && <div style={{ padding: '40px' }}><h2>Налаштування</h2></div>}
+        {activeTab === 'reports' && (
+          <div style={{ padding: '40px' }}>
+            <h2>Звіти</h2>
+          </div>
+        )}
+
+        {activeTab === 'maps' && <MapsPage />}
+
+        {activeTab === 'settings' && (
+          <div style={{ padding: '40px' }}>
+            <h2>Налаштування</h2>
+          </div>
+        )}
       </div>
     </div>
   );

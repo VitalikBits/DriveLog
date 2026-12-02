@@ -1,11 +1,22 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Home, Fuel, Wrench, BarChart2, Settings, LogOut, User } from 'lucide-react';
+import {
+  Home,
+  Fuel,
+  Wrench,
+  BarChart2,
+  Map,
+  Settings,
+  LogOut,
+  User,
+} from 'lucide-react';
 import { ProfileModal } from './ProfileModal';
 import styles from './Sidebar.module.css';
 
 interface SidebarProps {
   activeTab?: string;
-  onTabChange?: (tab: 'garage' | 'fuel' | 'service' | 'reports' | 'settings') => void;
+  onTabChange?: (
+    tab: 'garage' | 'fuel' | 'service' | 'reports' | 'maps' | 'settings'
+  ) => void;
   onLogout?: () => void;
   userName?: string;
   userEmail?: string;
@@ -131,6 +142,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
           >
             <BarChart2 size={18} />
             <span>Звіти</span>
+          </button>
+
+          <button
+            className={`${styles.navItem} ${activeTab === 'maps' ? styles.active : ''}`}
+            onClick={() => onTabChange?.('maps')}
+          >
+            <Map size={18} />
+            <span>Карта</span>
           </button>
 
           <button
