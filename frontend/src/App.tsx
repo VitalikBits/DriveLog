@@ -46,6 +46,13 @@ export default function App() {
   const [selectedCarId, setSelectedCarId] = useState<string | null>(null);
   const [primaryCarId, setPrimaryCarId] = useState<string | null>(null);
 
+  // Визначаємо тип вибраного автомобіля
+  const selectedCar = cars.find(
+    car => String(car.id) === selectedCarId
+  );
+
+  const isElectric = selectedCar?.fuel_type === 'ELECTRIC';
+
   const [areCarPreferencesLoaded, setAreCarPreferencesLoaded] =
     useState(false);
 
@@ -327,6 +334,7 @@ export default function App() {
     <div style={{ display: 'flex', height: '100vh', width: '100vw', backgroundColor: '#faf9fa', overflow: 'hidden' }}>
       <Sidebar
         activeTab={activeTab}
+        isElectric={isElectric}
         onTabChange={(tab) => setActiveTab(tab)}
         userName={user?.name || 'Користувач'}
         userEmail={user?.email || ''}
