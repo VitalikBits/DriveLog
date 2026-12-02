@@ -128,7 +128,7 @@ export default function MapsPage() {
                     : 'Не вдалося визначити геолокацію.';
 
             setLocationError(message);
-            setSearchError(message);
+            setSearchError(location ? message : null);
         } finally {
             if (requestId === locationRequestRef.current) {
                 setIsLocating(false);

@@ -5,6 +5,7 @@ import {
   LoaderCircle,
   MapPinOff,
   MapPin,
+  LocateOff,
   AlertCircle,
   X,
 } from 'lucide-react';
@@ -98,7 +99,7 @@ export default function PlacesList({
       return (
         <div className={styles.state} role="status">
           <LoaderCircle
-            size={36}
+            size={28}
             className={styles.spinner}
             aria-hidden="true"
           />
@@ -117,11 +118,12 @@ export default function PlacesList({
     if (!hasLocation && locationError) {
       return (
         <div className={styles.state} role="status">
-          <MapPinOff
-            size={36}
-            className={styles.warningIcon}
-            aria-hidden="true"
-          />
+          <div className={`${styles.iconBadge} ${styles.warningBadge}`}>
+            <LocateOff
+              size={26}
+              aria-hidden="true"
+            />
+          </div>
 
           <h3>Геолокація недоступна</h3>
 
@@ -145,11 +147,12 @@ export default function PlacesList({
     if (!hasLocation) {
       return (
         <div className={styles.state}>
-          <MapPin
-            size={36}
-            className={styles.stateIcon}
-            aria-hidden="true"
-          />
+          <div className={`${styles.iconBadge} ${styles.primaryBadge}`}>
+            <MapPin
+              size={26}
+              aria-hidden="true"
+            />
+          </div>
 
           <h3>Оберіть місцеперебування</h3>
 
@@ -175,7 +178,7 @@ export default function PlacesList({
       return (
         <div className={styles.state} role="status">
           <LoaderCircle
-            size={36}
+            size={28}
             className={styles.spinner}
             aria-hidden="true"
           />
@@ -194,11 +197,12 @@ export default function PlacesList({
     if (error) {
       return (
         <div className={styles.state} role="alert">
-          <AlertCircle
-            size={36}
-            className={styles.errorIcon}
-            aria-hidden="true"
-          />
+          <div className={`${styles.iconBadge} ${styles.errorBadge}`}>
+            <AlertCircle
+              size={26}
+              aria-hidden="true"
+            />
+          </div>
 
           <h3>
             Не вдалося завантажити об'єкти
@@ -223,11 +227,12 @@ export default function PlacesList({
 
       return (
         <div className={styles.state} role="status">
-          <MapPinOff
-            size={36}
-            className={styles.stateIcon}
-            aria-hidden="true"
-          />
+          <div className={`${styles.iconBadge} ${styles.primaryBadge}`}>
+            <MapPinOff
+              size={26}
+              aria-hidden="true"
+            />
+          </div>
 
           <h3>Об'єктів не знайдено</h3>
 

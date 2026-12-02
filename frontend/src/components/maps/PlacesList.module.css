@@ -180,15 +180,40 @@
 
 /* Іконки станів */
 
-.stateIcon {
+
+/* Спільний круглий контейнер іконок станів */
+
+.iconBadge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+}
+
+
+/* Основний бордовий стан */
+
+.primaryBadge {
+    background-color: #fce7eb;
     color: #94132f;
 }
 
-.warningIcon {
+
+/* Попередження про недоступну геолокацію */
+
+.warningBadge {
+    background-color: #fff0da;
     color: #d97706;
 }
 
-.errorIcon {
+
+/* Помилка завантаження об'єктів */
+
+.errorBadge {
+    background-color: #fbd5d5;
     color: #dc2626;
 }
 
@@ -199,6 +224,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    width: 100%;
+    max-width: 260px;
     min-height: 40px;
     margin-top: 6px;
     padding: 10px 18px;
@@ -210,6 +237,7 @@
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
+    box-sizing: border-box;
     transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
