@@ -588,3 +588,112 @@
         white-space: normal;
     }
 }
+
+
+/* Фінальні виправлення адаптивності */
+
+@media (max-width: 1024px) {
+    .container,
+    .tableCard,
+    .tableContainer,
+    .statCard {
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+    .tableContainer {
+        overflow-x: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #d1d5db transparent;
+    }
+    .tableContainer::-webkit-scrollbar {
+        display: block;
+        height: 6px;
+        width: 6px;
+    }
+    .tableContainer::-webkit-scrollbar-thumb {
+        background-color: #d1d5db;
+        border-radius: 8px;
+    }
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 16px 12px;
+    }
+    .controlBar {
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+    .selectWrapper,
+    .carSelectBtn,
+    .addButton {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+    .carSelectBtn>span:first-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .statsGrid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        margin: 16px 0;
+    }
+    .statCard {
+        min-height: 84px;
+        padding: 14px;
+        gap: 12px;
+    }
+    .statContent {
+        gap: 3px;
+        overflow-wrap: anywhere;
+    }
+    .statIcon {
+        width: 40px;
+        height: 40px;
+    }
+    .tableCard {
+        width: 100%;
+        padding: 16px 12px;
+    }
+    .tableHeader {
+        align-items: stretch;
+        gap: 12px;
+    }
+    .tableTitle {
+        text-align: left;
+    }
+    .filtersGroup {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+    .searchInputWrapper,
+    .filtersGroup .selectWrapper {
+        width: 100%;
+        min-width: 0;
+        flex: none;
+    }
+    .searchInput,
+    .filterSelectBtn {
+        width: 100%;
+        min-width: 0;
+        height: 40px;
+        box-sizing: border-box;
+    }
+    .tableContainer {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .table {
+        min-width: 680px;
+    }
+    .table th,
+    .table td {
+        padding: 12px 10px;
+    }
+}

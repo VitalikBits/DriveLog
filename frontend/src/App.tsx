@@ -20,8 +20,7 @@ export default function App() {
     | 'fuel'
     | 'service'
     | 'reports'
-    | 'maps'
-    | 'settings';
+    | 'maps';
 
   const [activeTab, setActiveTab] = useState<Tab>(() => {
     const savedTab = sessionStorage.getItem('activeTab');
@@ -31,8 +30,7 @@ export default function App() {
       savedTab === 'fuel' ||
       savedTab === 'service' ||
       savedTab === 'reports' ||
-      savedTab === 'maps' ||
-      savedTab === 'settings'
+      savedTab === 'maps'
     ) {
       return savedTab;
     }
@@ -54,6 +52,13 @@ export default function App() {
   };
   const [selectedCarId, setSelectedCarId] = useState<string | null>(null);
   const [primaryCarId, setPrimaryCarId] = useState<string | null>(null);
+
+  // Визначаємо тип вибраного автомобіля
+  const selectedCar = cars.find(
+    car => String(car.id) === selectedCarId
+  );
+
+  const isElectric = selectedCar?.fuel_type === 'ELECTRIC';
 
   const [areCarPreferencesLoaded, setAreCarPreferencesLoaded] =
     useState(false);
@@ -336,6 +341,7 @@ export default function App() {
     <div style={{ display: 'flex', height: '100vh', width: '100vw', backgroundColor: '#faf9fa', overflow: 'hidden' }}>
       <Sidebar
         activeTab={activeTab}
+        isElectric={isElectric}
         onTabChange={(tab) => setActiveTab(tab)}
         userName={user?.name || 'Користувач'}
         userEmail={user?.email || ''}
@@ -384,13 +390,7 @@ export default function App() {
         )}
 
         {activeTab === 'maps' && <MapsPage />}
-
-        {activeTab === 'settings' && (
-          <div style={{ padding: '40px' }}>
-            <h2>Налаштування</h2>
-          </div>
-        )}
-      </div>
-    </div>
+      </div >
+    </div >
   );
 }

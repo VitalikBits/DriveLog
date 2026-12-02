@@ -2,10 +2,10 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   Home,
   Fuel,
+  Zap,
   Wrench,
   BarChart2,
   Map,
-  Settings,
   LogOut,
   User,
 } from 'lucide-react';
@@ -14,13 +14,14 @@ import styles from './Sidebar.module.css';
 
 interface SidebarProps {
   activeTab?: string;
+  isElectric?: boolean;
   onTabChange?: (
-    tab: 'garage' | 'fuel' | 'service' | 'reports' | 'maps' | 'settings'
+    tab: 'garage' | 'fuel' | 'service' | 'reports' | 'maps'
   ) => void;
   onLogout?: () => void;
   userName?: string;
   userEmail?: string;
-  carsCount?: number; // Пропс для реальної кількості машин
+  carsCount?: number;
   userCreatedAt?: string;
   onUpdateProfile?: (data: {
     name: string;
@@ -32,6 +33,7 @@ interface SidebarProps {
 
 export const Sidebar: React.FC<SidebarProps> = ({
   activeTab = 'garage',
+  isElectric = false,
   onTabChange,
   onLogout,
   userName = '',
@@ -60,16 +62,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(event.target as Node)
+      ) {
         setIsMenuOpen(false);
       }
     };
+
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+
+    return () =>
+      document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   const handleLogoutClick = () => {
     setIsMenuOpen(false);
+
     if (onLogout) {
       onLogout();
     } else {
@@ -113,7 +122,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         <nav className={styles.navMenu}>
           <button
-            className={`${styles.navItem} ${activeTab === 'garage' ? styles.active : ''}`}
+            className={`${styles.navItem} ${
+              activeTab === 'garage' ? styles.active : ''
+            }`}
             onClick={() => onTabChange?.('garage')}
           >
             <Home size={18} />
@@ -121,15 +132,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </button>
 
           <button
-            className={`${styles.navItem} ${activeTab === 'fuel' ? styles.active : ''}`}
+            className={`${styles.navItem} ${
+              activeTab === 'fuel' ? styles.active : ''
+            }`}
             onClick={() => onTabChange?.('fuel')}
           >
-            <Fuel size={18} />
-            <span>Заправки</span>
+            {isElectric ? <Zap size={18} /> : <Fuel size={18} />}
+            <span>{isElectric ? 'Зарядки' : 'Заправки'}</span>
           </button>
 
           <button
-            className={`${styles.navItem} ${activeTab === 'service' ? styles.active : ''}`}
+            className={`${styles.navItem} ${
+              activeTab === 'service' ? styles.active : ''
+            }`}
             onClick={() => onTabChange?.('service')}
           >
             <Wrench size={18} />
@@ -137,7 +152,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </button>
 
           <button
-            className={`${styles.navItem} ${activeTab === 'reports' ? styles.active : ''}`}
+            className={`${styles.navItem} ${
+              activeTab === 'reports' ? styles.active : ''
+            }`}
             onClick={() => onTabChange?.('reports')}
           >
             <BarChart2 size={18} />
@@ -145,19 +162,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </button>
 
           <button
-            className={`${styles.navItem} ${activeTab === 'maps' ? styles.active : ''}`}
+            className={`${styles.navItem} ${
+              activeTab === 'maps' ? styles.active : ''
+            }`}
             onClick={() => onTabChange?.('maps')}
           >
             <Map size={18} />
             <span>Карта</span>
-          </button>
-
-          <button
-            className={`${styles.navItem} ${activeTab === 'settings' ? styles.active : ''}`}
-            onClick={() => onTabChange?.('settings')}
-          >
-            <Settings size={18} />
-            <span>Налаштування</span>
           </button>
         </nav>
 
@@ -165,12 +176,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className={styles.profileContainer} ref={menuRef}>
           {isMenuOpen && (
             <div className={styles.dropdownMenu}>
-              <button className={styles.dropdownItem} onClick={handleProfileClick}>
+              <button
+                className={styles.dropdownItem}
+                onClick={handleProfileClick}
+              >
                 <User size={16} />
                 <span>Мій профіль</span>
               </button>
+
               <div className={styles.dropdownDivider} />
-              <button className={`${styles.dropdownItem} ${styles.logoutItem}`} onClick={handleLogoutClick}>
+
+              <button
+                className={`${styles.dropdownItem} ${styles.logoutItem}`}
+                onClick={handleLogoutClick}
+              >
                 <LogOut size={16} />
                 <span>Вийти з акаунту</span>
               </button>
@@ -198,9 +217,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 avatarLetter
               )}
             </div>
+
             <div className={styles.userInfo}>
-              <span className={styles.userName}>{displayName}</span>
-              <span className={styles.userEmail}>{displayEmail}</span>
+              <span className={styles.userName}>
+                {displayName}
+              </span>
+              <span className={styles.userEmail}>
+                {displayEmail}
+              </span>
             </div>
           </div>
         </div>
