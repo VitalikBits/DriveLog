@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma.js';
+import { isMileageChronologicallyValid } from '../utils/mileage-chronology.js';
 
 export class ServiceLogError extends Error {
   constructor(code) { super(code); this.code = code; }
@@ -47,9 +48,13 @@ export async function createServiceLog(userId, vehicleId, data) {
       if (!vehicle) throw new ServiceLogError('NOT_FOUND');
       throw new ServiceLogError('INVALID_MILEAGE');
     }
+    const date = new Date(`${data.date}T00:00:00.000Z`);
+    if (!await isMileageChronologicallyValid(tx, vehicleId, date, data.mileage)) {
+      throw new ServiceLogError('INCONSISTENT_MILEAGE');
+    }
     return tx.serviceLog.create({ data: {
       vehicleId,
-      date: new Date(`${data.date}T00:00:00.000Z`),
+      date,
       mileage: data.mileage,
       category: data.category,
       description: data.description ?? null,

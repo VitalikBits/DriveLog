@@ -566,454 +566,481 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
         </div>
 
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
-          <div className={styles.grid}>
-            {/* 1. Автомобіль */}
-            <div className={styles.fieldGroup}>
-              <label className={styles.label}>
-                Автомобіль <span className={styles.required}>*</span>
-              </label>
-              <div
-                className={styles.customSelectBtn}
-                onClick={() => setIsCarDropdownOpen(!isCarDropdownOpen)}
-              >
-                <span>{car}</span>
-                <span className={styles.selectArrow}></span>
-              </div>
-
-              {isCarDropdownOpen && (
-                <div className={styles.dropdownMenu}>
-                  {userCars.map((carObj) => {
-                    const carName = carObj.name || `${carObj.brand || ''} ${carObj.model || ''}`.trim();
-                    return (
-                      <div
-                        key={carObj.id || carName}
-                        className={`${styles.dropdownItem} ${car === carName ? styles.dropdownItemActive : ''}`}
-                        onClick={() => {
-                          setCar(carName);
-                          onVehicleChange?.(String(carObj.id));
-                          setFuelType('');
-                          setStation('');
-                          setPrice('');
-                          setIsCarDropdownOpen(false);
-                        }}
-
-                      >
-                        <span>{carName}</span>
-                        {car === carName && <span className={styles.checkIcon}>✓</span>}
-                      </div>
-                    );
-                  })}
+          <div className={styles.formBody}>
+            <div className={styles.grid}>
+              {/* 1. Автомобіль */}
+              <div className={styles.fieldGroup}>
+                <label className={styles.label}>
+                  Автомобіль <span className={styles.required}>*</span>
+                </label>
+                <div
+                  className={styles.customSelectBtn}
+                  onClick={() => setIsCarDropdownOpen(!isCarDropdownOpen)}
+                >
+                  <span>{car}</span>
+                  <span
+                    className={styles.selectArrow}
+                    style={{
+                      transform: isCarDropdownOpen
+                        ? 'rotate(225deg)'
+                        : 'rotate(45deg)',
+                    }}
+                  />
                 </div>
-              )}
-            </div>
 
-            {/* 2. Дата */}
-            <div className={styles.fieldGroup}>
-              <label className={styles.label}>
-                Дата <span className={styles.required}>*</span>
-              </label>
-              <div className={styles.dateInputWrapper} onClick={() => setIsCalendarOpen(!isCalendarOpen)}>
-                <input
-                  type="text"
-                  placeholder="ДД.ММ.РРРР"
-                  className={`${styles.input} ${styles.dateInput} ${errors.date ? styles.inputError : ''}`}
-                  value={dateStr}
+                {isCarDropdownOpen && (
+                  <div className={styles.dropdownMenu}>
+                    {userCars.map((carObj) => {
+                      const carName = carObj.name || `${carObj.brand || ''} ${carObj.model || ''}`.trim();
+                      return (
+                        <div
+                          key={carObj.id || carName}
+                          className={`${styles.dropdownItem} ${car === carName ? styles.dropdownItemActive : ''}`}
+                          onClick={() => {
+                            setCar(carName);
+                            onVehicleChange?.(String(carObj.id));
+                            setFuelType('');
+                            setStation('');
+                            setPrice('');
+                            setIsCarDropdownOpen(false);
+                          }}
 
-                  onChange={(e) => {
-                    setDateStr(e.target.value);
-                    setErrors(prev => ({
-                      ...prev,
-                      date: '',
-                      mileage: ''
-                    }));
-                  }}
-
-                />
-                <span className={styles.calendarIconBtn}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                    <line x1="16" y1="2" x2="16" y2="6"></line>
-                    <line x1="8" y1="2" x2="8" y2="6"></line>
-                    <line x1="3" y1="10" x2="21" y2="10"></line>
-                  </svg>
-                </span>
+                        >
+                          <span>{carName}</span>
+                          {car === carName && <span className={styles.checkIcon}>✓</span>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
-              {isCalendarOpen && (
-                <div className={styles.calendarDropdown} onClick={(e) => e.stopPropagation()}>
-                  <div className={styles.calendarHeader} style={{ justifyContent: 'center', gap: '8px' }}>
-                    <div style={{ position: 'relative' }}>
-                      <div
-                        style={{
-                          padding: '6px 12px',
-                          borderRadius: '8px',
-                          border: '1px solid #e2e8f0',
-                          fontSize: '13px',
-                          fontWeight: 600,
-                          color: '#1a1515',
-                          backgroundColor: '#ffffff',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '6px'
-                        }}
-                        onClick={() => {
-                          setIsMonthSelectOpen(!isMonthSelectOpen);
-                          setIsYearSelectOpen(false);
-                        }}
-                      >
-                        <span>{monthNames[currCalendarDate.getMonth()]}</span>
-                        <span className={styles.selectArrow} style={{ transform: isMonthSelectOpen ? 'rotate(180deg)' : 'none' }}></span>
-                      </div>
+              {/* 2. Дата */}
+              <div className={styles.fieldGroup}>
+                <label className={styles.label}>
+                  Дата <span className={styles.required}>*</span>
+                </label>
+                <div className={styles.dateInputWrapper} onClick={() => setIsCalendarOpen(!isCalendarOpen)}>
+                  <input
+                    type="text"
+                    placeholder="ДД.ММ.РРРР"
+                    className={`${styles.input} ${styles.dateInput} ${errors.date ? styles.inputError : ''}`}
+                    value={dateStr}
 
-                      {isMonthSelectOpen && (
+                    onChange={(e) => {
+                      setDateStr(e.target.value);
+                      setErrors(prev => ({
+                        ...prev,
+                        date: '',
+                        mileage: ''
+                      }));
+                    }}
+
+                  />
+                  <span className={styles.calendarIconBtn}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                      <line x1="16" y1="2" x2="16" y2="6"></line>
+                      <line x1="8" y1="2" x2="8" y2="6"></line>
+                      <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                  </span>
+                </div>
+
+                {isCalendarOpen && (
+                  <div className={styles.calendarDropdown} onClick={(e) => e.stopPropagation()}>
+                    <div className={styles.calendarHeader} style={{ justifyContent: 'center', gap: '8px' }}>
+                      <div style={{ position: 'relative' }}>
                         <div
-                          className={styles.dropdownMenu}
                           style={{
-                            position: 'absolute',
-                            top: 'calc(100% + 4px)',
-                            left: 0,
-                            width: '140px',
-                            zIndex: 120,
-                            maxHeight: '160px',
-                            overflowY: 'auto',
-                            scrollbarWidth: 'none'
+                            padding: '6px 12px',
+                            borderRadius: '8px',
+                            border: '1px solid #e2e8f0',
+                            fontSize: '13px',
+                            fontWeight: 600,
+                            color: '#1a1515',
+                            backgroundColor: '#ffffff',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '6px'
+                          }}
+                          onClick={() => {
+                            setIsMonthSelectOpen(!isMonthSelectOpen);
+                            setIsYearSelectOpen(false);
                           }}
                         >
-                          {monthNames.map((mName, idx) => {
-                            const isSelectedMonth = currCalendarDate.getMonth() === idx;
-                            return (
-                              <div
-                                key={mName}
-                                className={`${styles.dropdownItem} ${isSelectedMonth ? styles.dropdownItemActive : ''}`}
-                                onClick={() => {
-                                  setCurrCalendarDate(new Date(currCalendarDate.getFullYear(), idx, 1));
-                                  setIsMonthSelectOpen(false);
-                                }}
-                              >
-                                <span>{mName}</span>
-                                {isSelectedMonth && <span className={styles.checkIcon}>✓</span>}
-                              </div>
-                            );
-                          })}
+                          <span>{monthNames[currCalendarDate.getMonth()]}</span>
+                          <span className={styles.selectArrow} style={{ transform: isMonthSelectOpen ? 'rotate(180deg)' : 'none' }}></span>
                         </div>
-                      )}
-                    </div>
 
-                    <div style={{ position: 'relative' }}>
-                      <div
-                        style={{
-                          padding: '6px 12px',
-                          borderRadius: '8px',
-                          border: '1px solid #e2e8f0',
-                          fontSize: '13px',
-                          fontWeight: 600,
-                          color: '#1a1515',
-                          backgroundColor: '#ffffff',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '6px'
-                        }}
-                        onClick={() => {
-                          setIsYearSelectOpen(!isYearSelectOpen);
-                          setIsMonthSelectOpen(false);
-                        }}
-                      >
-                        <span>{currCalendarDate.getFullYear()}</span>
-                        <span className={styles.selectArrow} style={{ transform: isYearSelectOpen ? 'rotate(180deg)' : 'none' }}></span>
+                        {isMonthSelectOpen && (
+                          <div
+                            className={styles.dropdownMenu}
+                            style={{
+                              position: 'absolute',
+                              top: 'calc(100% + 4px)',
+                              left: 0,
+                              width: '140px',
+                              zIndex: 120,
+                              maxHeight: '160px',
+                              overflowY: 'auto',
+                              scrollbarWidth: 'none'
+                            }}
+                          >
+                            {monthNames.map((mName, idx) => {
+                              const isSelectedMonth = currCalendarDate.getMonth() === idx;
+                              return (
+                                <div
+                                  key={mName}
+                                  className={`${styles.dropdownItem} ${isSelectedMonth ? styles.dropdownItemActive : ''}`}
+                                  onClick={() => {
+                                    setCurrCalendarDate(new Date(currCalendarDate.getFullYear(), idx, 1));
+                                    setIsMonthSelectOpen(false);
+                                  }}
+                                >
+                                  <span>{mName}</span>
+                                  {isSelectedMonth && <span className={styles.checkIcon}>✓</span>}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
                       </div>
 
-                      {isYearSelectOpen && (
+                      <div style={{ position: 'relative' }}>
                         <div
-                          className={styles.dropdownMenu}
                           style={{
-                            position: 'absolute',
-                            top: 'calc(100% + 4px)',
-                            right: 0,
-                            width: '100px',
-                            zIndex: 120,
-                            maxHeight: '160px',
-                            overflowY: 'auto',
-                            scrollbarWidth: 'none'
+                            padding: '6px 12px',
+                            borderRadius: '8px',
+                            border: '1px solid #e2e8f0',
+                            fontSize: '13px',
+                            fontWeight: 600,
+                            color: '#1a1515',
+                            backgroundColor: '#ffffff',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '6px'
+                          }}
+                          onClick={() => {
+                            setIsYearSelectOpen(!isYearSelectOpen);
+                            setIsMonthSelectOpen(false);
                           }}
                         >
-                          {yearsList.map(y => {
-                            const isSelectedYear = currCalendarDate.getFullYear() === y;
-                            return (
-                              <div
-                                key={y}
-                                className={`${styles.dropdownItem} ${isSelectedYear ? styles.dropdownItemActive : ''}`}
-                                onClick={() => {
-                                  setCurrCalendarDate(new Date(y, currCalendarDate.getMonth(), 1));
-                                  setIsYearSelectOpen(false);
-                                }}
-                              >
-                                <span>{y}</span>
-                                {isSelectedYear && <span className={styles.checkIcon}>✓</span>}
-                              </div>
-                            );
-                          })}
+                          <span>{currCalendarDate.getFullYear()}</span>
+                          <span className={styles.selectArrow} style={{ transform: isYearSelectOpen ? 'rotate(180deg)' : 'none' }}></span>
                         </div>
-                      )}
+
+                        {isYearSelectOpen && (
+                          <div
+                            className={styles.dropdownMenu}
+                            style={{
+                              position: 'absolute',
+                              top: 'calc(100% + 4px)',
+                              right: 0,
+                              width: '100px',
+                              zIndex: 120,
+                              maxHeight: '160px',
+                              overflowY: 'auto',
+                              scrollbarWidth: 'none'
+                            }}
+                          >
+                            {yearsList.map(y => {
+                              const isSelectedYear = currCalendarDate.getFullYear() === y;
+                              return (
+                                <div
+                                  key={y}
+                                  className={`${styles.dropdownItem} ${isSelectedYear ? styles.dropdownItemActive : ''}`}
+                                  onClick={() => {
+                                    setCurrCalendarDate(new Date(y, currCalendarDate.getMonth(), 1));
+                                    setIsYearSelectOpen(false);
+                                  }}
+                                >
+                                  <span>{y}</span>
+                                  {isSelectedYear && <span className={styles.checkIcon}>✓</span>}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className={styles.calendarGrid}>
+                      <div className={styles.calendarDayHead}>Пн</div>
+                      <div className={styles.calendarDayHead}>Вт</div>
+                      <div className={styles.calendarDayHead}>Ср</div>
+                      <div className={styles.calendarDayHead}>Чт</div>
+                      <div className={styles.calendarDayHead}>Пт</div>
+                      <div className={styles.calendarDayHead}>Сб</div>
+                      <div className={styles.calendarDayHead}>Нд</div>
+                      {renderCalendarDays()}
                     </div>
                   </div>
+                )}
 
-                  <div className={styles.calendarGrid}>
-                    <div className={styles.calendarDayHead}>Пн</div>
-                    <div className={styles.calendarDayHead}>Вт</div>
-                    <div className={styles.calendarDayHead}>Ср</div>
-                    <div className={styles.calendarDayHead}>Чт</div>
-                    <div className={styles.calendarDayHead}>Пт</div>
-                    <div className={styles.calendarDayHead}>Сб</div>
-                    <div className={styles.calendarDayHead}>Нд</div>
-                    {renderCalendarDays()}
-                  </div>
-                </div>
-              )}
-
-              {errors.date && <span className={styles.errorText}>{errors.date}</span>}
-            </div>
-
-            {/* 3. Мережа АЗС / Зарядна станція */}
-            <div className={styles.fieldGroup}>
-              <label className={styles.label}>
-                {isElectric ? 'Зарядна станція / мережа' : 'Мережа АЗС'} <span className={styles.required}>*</span>
-              </label>
-
-
-              <div className={styles.inputWrapper}>
-                <input
-                  type="text"
-                  placeholder={isElectric ? "Наприклад, ТОКА, AutoEnterprise..." : "Наприклад, ОККО, WOG..."}
-                  className={`${styles.input} ${styles.stationInput} ${errors.station ? styles.inputError : ''}`}
-                  value={station}
-                  onFocus={() => setIsStationDropdownOpen(true)}
-                  onChange={(e) => {
-                    const newStation = e.target.value;
-                    setStation(newStation);
-
-                    if (!newStation.trim()) {
-                      setFuelType('');
-                      setPrice('');
-                    }
-
-                    setIsStationDropdownOpen(true);
-                    clearFieldError('station');
-                  }}
-                />
-
-                <span
-                  className={`${styles.selectArrow} ${styles.stationArrow}`}
-                  aria-hidden="true"
-                />
+                {errors.date && <span className={styles.errorText}>{errors.date}</span>}
               </div>
 
+              {/* 3. Мережа АЗС / Зарядна станція */}
+              <div className={styles.fieldGroup}>
+                <label className={styles.label}>
+                  {isElectric ? 'Зарядна станція / мережа' : 'Мережа АЗС'} <span className={styles.required}>*</span>
+                </label>
 
 
-              {isStationDropdownOpen && filteredStations.length > 0 && (
-                <div className={styles.dropdownMenu}>
-                  {filteredStations.map((stItem) => (
-                    <div
-                      key={stItem}
-                      className={`${styles.dropdownItem} ${station.toLowerCase() === stItem.toLowerCase() ? styles.dropdownItemActive : ''}`}
-                      onClick={() => {
-                        setStation(stItem);
+                <div className={styles.inputWrapper}>
+                  <input
+                    type="text"
+                    placeholder={isElectric ? "Наприклад, ТОКА, AutoEnterprise..." : "Наприклад, ОККО, WOG..."}
+                    className={`${styles.input} ${styles.stationInput} ${errors.station ? styles.inputError : ''}`}
+                    value={station}
+                    onFocus={() => setIsStationDropdownOpen(true)}
+                    onChange={(e) => {
+                      const newStation = e.target.value;
+                      setStation(newStation);
+
+                      if (!newStation.trim()) {
                         setFuelType('');
                         setPrice('');
-                        setIsStationDropdownOpen(false);
-                        clearFieldError('station');
-                      }}
-                    >
-                      <span>{stItem}</span>
-                      {station.toLowerCase() === stItem.toLowerCase() && <span className={styles.checkIcon}>✓</span>}
-                    </div>
-                  ))}
-                </div>
-              )}
+                      }
 
-              {errors.station && <span className={styles.errorText}>{errors.station}</span>}
+                      setIsStationDropdownOpen(true);
+                      clearFieldError('station');
+                    }}
+                  />
+
+                  <button
+                    type="button"
+                    className={styles.stationToggleBtn}
+                    onClick={() => {
+                      setIsStationDropdownOpen(prev => !prev);
+                    }}
+                    aria-label="Відкрити або закрити список станцій"
+                    aria-expanded={isStationDropdownOpen}
+                  >
+                    <span
+                      className={styles.selectArrow}
+                      aria-hidden="true"
+                      style={{
+                        transform: isStationDropdownOpen
+                          ? 'rotate(225deg)'
+                          : 'rotate(45deg)',
+                      }}
+                    />
+                  </button>
+                </div>
+
+                {isStationDropdownOpen && filteredStations.length > 0 && (
+                  <div className={styles.dropdownMenu}>
+                    {filteredStations.map((stItem) => (
+                      <div
+                        key={stItem}
+                        className={`${styles.dropdownItem} ${station.toLowerCase() === stItem.toLowerCase() ? styles.dropdownItemActive : ''}`}
+                        onClick={() => {
+                          setStation(stItem);
+                          setFuelType('');
+                          setPrice('');
+                          setIsStationDropdownOpen(false);
+                          clearFieldError('station');
+                        }}
+                      >
+                        <span>{stItem}</span>
+                        {station.toLowerCase() === stItem.toLowerCase() && <span className={styles.checkIcon}>✓</span>}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {errors.station && <span className={styles.errorText}>{errors.station}</span>}
+              </div>
+
+              {/* 4. Тип пального / Тип зарядки */}
+              <div className={styles.fieldGroup}>
+                <label className={styles.label}>
+                  {isElectric ? 'Тип зарядки' : 'Тип пального'} <span className={styles.required}>*</span>
+                </label>
+                <div
+                  className={`${styles.customSelectBtn} ${errors.fuelType ? styles.inputError : ''}`}
+                  onClick={() => {
+                    if (station.trim()) {
+                      setIsFuelDropdownOpen(!isFuelDropdownOpen);
+                    }
+                  }}
+                  style={{
+                    opacity: station.trim() ? 1 : 0.6,
+                    cursor: station.trim() ? 'pointer' : 'not-allowed'
+                  }}
+                >
+                  <span style={{ color: fuelType ? '#1a1515' : '#8c8585' }}>
+                    {fuelType || (isElectric ? 'Спершу оберіть станцію' : 'Спершу оберіть АЗС')}
+                  </span>
+                  <span
+                    className={styles.selectArrow}
+                    style={{
+                      transform: isFuelDropdownOpen
+                        ? 'rotate(225deg)'
+                        : 'rotate(45deg)',
+                    }}
+                  />
+                </div>
+
+                {isFuelDropdownOpen && station.trim() && (
+                  <div className={styles.dropdownMenu}>
+                    {getAvailableFuelTypes().map((typeItem) => (
+                      <div
+                        key={typeItem}
+                        className={`${styles.dropdownItem} ${fuelType === typeItem ? styles.dropdownItemActive : ''}`}
+                        onClick={() => {
+                          setFuelType(typeItem);
+                          clearFieldError('fuelType');
+                          setIsFuelDropdownOpen(false);
+                        }}
+                      >
+                        <span>{typeItem}</span>
+                        {fuelType === typeItem && <span className={styles.checkIcon}>✓</span>}
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {errors.fuelType && <span className={styles.errorText}>{errors.fuelType}</span>}
+              </div>
+
+              {/* 5. Об'єм пального / Об'єм енергії */}
+              <div className={styles.fieldGroup}>
+                <label className={styles.label}>
+                  {isElectric ? "Об'єм енергії, кВт·год" : "Об'єм пального, л"} <span className={styles.required}>*</span>
+                </label>
+                <div className={styles.numberInputWrapper}>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    placeholder={isElectric ? "Наприклад, 45" : "Наприклад, 40"}
+                    className={`${styles.input} ${styles.numberInput} ${errors.volume ? styles.inputError : ''}`}
+                    value={volume}
+                    onChange={(e) => {
+                      setVolume(e.target.value);
+                      clearFieldError('volume');
+                    }}
+                  />
+                  <div className={styles.spinnerControls}>
+                    <span className={styles.spinnerUp} onClick={() => handleStepValue(volume, setVolume, 1, 'volume')}>▲</span>
+                    <span className={styles.spinnerDown} onClick={() => handleStepValue(volume, setVolume, -1, 'volume')}>▼</span>
+                  </div>
+                </div>
+                {errors.volume && <span className={styles.errorText}>{errors.volume}</span>}
+              </div>
+
+              {/* 6. Ціна за літр / кВт·год */}
+              <div className={styles.fieldGroup}>
+                <label className={styles.label}>
+                  {isElectric ? 'Ціна за кВт·год, грн' : 'Ціна за літр, грн'} <span className={styles.required}>*</span>
+                </label>
+                <div className={styles.numberInputWrapper}>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    placeholder={isElectric ? "Наприклад, 14.50" : "Наприклад, 92.90"}
+                    className={`${styles.input} ${styles.numberInput} ${errors.price ? styles.inputError : ''}`}
+                    value={price}
+                    onChange={(e) => {
+                      setPrice(e.target.value);
+                      clearFieldError('price');
+                    }}
+                  />
+                  <div className={styles.spinnerControls}>
+                    <span className={styles.spinnerUp} onClick={() => handleStepValue(price, setPrice, 1, 'price')}>▲</span>
+                    <span className={styles.spinnerDown} onClick={() => handleStepValue(price, setPrice, -1, 'price')}>▼</span>
+                  </div>
+                </div>
+                {errors.price && <span className={styles.errorText}>{errors.price}</span>}
+              </div>
+
+              {/* 7. Чекбокс Повний бак */}
+              <div className={styles.fullWidthField}>
+                <label
+                  className={styles.checkboxLabel}
+                  onClick={() => setIsFullTank(!isFullTank)}
+                >
+                  <div className={`${styles.customCheckbox} ${isFullTank ? styles.checkboxChecked : ''}`}>
+                    {isFullTank && <span className={styles.checkmark}>✓</span>}
+                  </div>
+                  <span>{isElectric ? 'Зарядка до 100% (повна батарея)' : 'Заправка до повного бака'}</span>
+                </label>
+              </div>
+
+
+              {/* 8. Загальна сума */}
+              <div className={styles.fieldGroup}>
+                <label className={styles.label}>
+                  Загальна сума, грн <span className={styles.required}>*</span>
+                </label>
+
+                <div className={styles.numberInputWrapper}>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    placeholder="Розраховується автоматично"
+                    className={`${styles.input} ${styles.numberInput} ${errors.totalSum ? styles.inputError : ''}`}
+                    value={totalSum}
+                    readOnly
+                    title="Сума автоматично розраховується за кількістю літрів та ціною за літр"
+                  />
+
+                </div>
+
+                {errors.totalSum && (
+                  <span className={styles.errorText}>{errors.totalSum}</span>
+                )}
+              </div>
+
+              {/* 9. Поточний пробіг */}
+              <div className={styles.fieldGroup}>
+                <label className={styles.label}>
+                  Поточний пробіг, км <span className={styles.required}>*</span>
+                </label>
+                <div className={styles.numberInputWrapper}>
+                  <input
+                    type="number"
+                    min="1"
+                    placeholder="Наприклад, 185200"
+                    className={`${styles.input} ${styles.numberInput} ${errors.mileage ? styles.inputError : ''}`}
+                    value={mileage}
+                    onChange={(e) => {
+                      setMileage(e.target.value);
+                      clearFieldError('mileage');
+                    }}
+                  />
+                  <div className={styles.spinnerControls}>
+                    <span className={styles.spinnerUp} onClick={() => handleStepValue(mileage, setMileage, 100, 'mileage')}>▲</span>
+                    <span className={styles.spinnerDown} onClick={() => handleStepValue(mileage, setMileage, -100, 'mileage')}>▼</span>
+                  </div>
+                </div>
+                {errors.mileage && <span className={styles.errorText}>{errors.mileage}</span>}
+              </div>
             </div>
 
-            {/* 4. Тип пального / Тип зарядки */}
-            <div className={styles.fieldGroup}>
-              <label className={styles.label}>
-                {isElectric ? 'Тип зарядки' : 'Тип пального'} <span className={styles.required}>*</span>
-              </label>
+            {errors.submit && (
               <div
-                className={`${styles.customSelectBtn} ${errors.fuelType ? styles.inputError : ''}`}
-                onClick={() => {
-                  if (station.trim()) {
-                    setIsFuelDropdownOpen(!isFuelDropdownOpen);
-                  }
-                }}
+                role="alert"
                 style={{
-                  opacity: station.trim() ? 1 : 0.6,
-                  cursor: station.trim() ? 'pointer' : 'not-allowed'
+                  padding: '10px 14px',
+                  marginBottom: '14px',
+                  borderRadius: '8px',
+                  backgroundColor: '#fff1f2',
+                  color: '#9b1c31',
+                  fontSize: '13px',
+                  textAlign: 'center',
                 }}
               >
-                <span style={{ color: fuelType ? '#1a1515' : '#8c8585' }}>
-                  {fuelType || (isElectric ? 'Спершу оберіть станцію' : 'Спершу оберіть АЗС')}
-                </span>
-                <span className={styles.selectArrow}></span>
+                {errors.submit}
               </div>
-
-              {isFuelDropdownOpen && station.trim() && (
-                <div className={styles.dropdownMenu}>
-                  {getAvailableFuelTypes().map((typeItem) => (
-                    <div
-                      key={typeItem}
-                      className={`${styles.dropdownItem} ${fuelType === typeItem ? styles.dropdownItemActive : ''}`}
-                      onClick={() => {
-                        setFuelType(typeItem);
-                        clearFieldError('fuelType');
-                        setIsFuelDropdownOpen(false);
-                      }}
-                    >
-                      <span>{typeItem}</span>
-                      {fuelType === typeItem && <span className={styles.checkIcon}>✓</span>}
-                    </div>
-                  ))}
-                </div>
-              )}
-              {errors.fuelType && <span className={styles.errorText}>{errors.fuelType}</span>}
-            </div>
-
-            {/* 5. Об'єм пального / Об'єм енергії */}
-            <div className={styles.fieldGroup}>
-              <label className={styles.label}>
-                {isElectric ? "Об'єм енергії, кВт·год" : "Об'єм пального, л"} <span className={styles.required}>*</span>
-              </label>
-              <div className={styles.numberInputWrapper}>
-                <input
-                  type="number"
-                  step="0.01"
-                  min="0.01"
-                  placeholder={isElectric ? "Наприклад, 45" : "Наприклад, 40"}
-                  className={`${styles.input} ${styles.numberInput} ${errors.volume ? styles.inputError : ''}`}
-                  value={volume}
-                  onChange={(e) => {
-                    setVolume(e.target.value);
-                    clearFieldError('volume');
-                  }}
-                />
-                <div className={styles.spinnerControls}>
-                  <span className={styles.spinnerUp} onClick={() => handleStepValue(volume, setVolume, 1, 'volume')}>▲</span>
-                  <span className={styles.spinnerDown} onClick={() => handleStepValue(volume, setVolume, -1, 'volume')}>▼</span>
-                </div>
-              </div>
-              {errors.volume && <span className={styles.errorText}>{errors.volume}</span>}
-            </div>
-
-            {/* 6. Ціна за літр / кВт·год */}
-            <div className={styles.fieldGroup}>
-              <label className={styles.label}>
-                {isElectric ? 'Ціна за кВт·год, грн' : 'Ціна за літр, грн'} <span className={styles.required}>*</span>
-              </label>
-              <div className={styles.numberInputWrapper}>
-                <input
-                  type="number"
-                  step="0.01"
-                  min="0.01"
-                  placeholder={isElectric ? "Наприклад, 14.50" : "Наприклад, 92.90"}
-                  className={`${styles.input} ${styles.numberInput} ${errors.price ? styles.inputError : ''}`}
-                  value={price}
-                  onChange={(e) => {
-                    setPrice(e.target.value);
-                    clearFieldError('price');
-                  }}
-                />
-                <div className={styles.spinnerControls}>
-                  <span className={styles.spinnerUp} onClick={() => handleStepValue(price, setPrice, 1, 'price')}>▲</span>
-                  <span className={styles.spinnerDown} onClick={() => handleStepValue(price, setPrice, -1, 'price')}>▼</span>
-                </div>
-              </div>
-              {errors.price && <span className={styles.errorText}>{errors.price}</span>}
-            </div>
-
-            {/* 7. Чекбокс Повний бак */}
-            <div className={styles.fullWidthField}>
-              <label
-                className={styles.checkboxLabel}
-                onClick={() => setIsFullTank(!isFullTank)}
-              >
-                <div className={`${styles.customCheckbox} ${isFullTank ? styles.checkboxChecked : ''}`}>
-                  {isFullTank && <span className={styles.checkmark}>✓</span>}
-                </div>
-                <span>{isElectric ? 'Зарядка до 100% (повна батарея)' : 'Заправка до повного бака'}</span>
-              </label>
-            </div>
-
-
-            {/* 8. Загальна сума */}
-            <div className={styles.fieldGroup}>
-              <label className={styles.label}>
-                Загальна сума, грн <span className={styles.required}>*</span>
-              </label>
-
-              <div className={styles.numberInputWrapper}>
-                <input
-                  type="number"
-                  step="0.01"
-                  min="0.01"
-                  placeholder="Розраховується автоматично"
-                  className={`${styles.input} ${styles.numberInput} ${errors.totalSum ? styles.inputError : ''}`}
-                  value={totalSum}
-                  readOnly
-                  title="Сума автоматично розраховується за кількістю літрів та ціною за літр"
-                />
-
-              </div>
-
-              {errors.totalSum && (
-                <span className={styles.errorText}>{errors.totalSum}</span>
-              )}
-            </div>
-
-            {/* 9. Поточний пробіг */}
-            <div className={styles.fieldGroup}>
-              <label className={styles.label}>
-                Поточний пробіг, км <span className={styles.required}>*</span>
-              </label>
-              <div className={styles.numberInputWrapper}>
-                <input
-                  type="number"
-                  min="1"
-                  placeholder="Наприклад, 185200"
-                  className={`${styles.input} ${styles.numberInput} ${errors.mileage ? styles.inputError : ''}`}
-                  value={mileage}
-                  onChange={(e) => {
-                    setMileage(e.target.value);
-                    clearFieldError('mileage');
-                  }}
-                />
-                <div className={styles.spinnerControls}>
-                  <span className={styles.spinnerUp} onClick={() => handleStepValue(mileage, setMileage, 100, 'mileage')}>▲</span>
-                  <span className={styles.spinnerDown} onClick={() => handleStepValue(mileage, setMileage, -100, 'mileage')}>▼</span>
-                </div>
-              </div>
-              {errors.mileage && <span className={styles.errorText}>{errors.mileage}</span>}
-            </div>
+            )}
           </div>
-
-          <div className={styles.divider}></div>
-
-          {errors.submit && (
-            <div
-              role="alert"
-              style={{
-                padding: '10px 14px',
-                marginBottom: '14px',
-                borderRadius: '8px',
-                backgroundColor: '#fff1f2',
-                color: '#9b1c31',
-                fontSize: '13px',
-                textAlign: 'center',
-              }}
-            >
-              {errors.submit}
-            </div>
-          )}
 
           {/* 10. Кнопки */}
           <div className={styles.footer}>

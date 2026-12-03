@@ -10,6 +10,7 @@ function vehicleId(req, res) {
 function handle(error, res, next) {
   if (error instanceof FuelLogError) {
     if (error.code === 'NOT_FOUND') return fail(res, 404, 'NOT_FOUND', 'Vehicle not found');
+    if (error.code === 'INCONSISTENT_MILEAGE') return fail(res, 422, 'VALIDATION_ERROR', 'Mileage conflicts with dated fuel/service history');
     if (error.code === 'INVALID_MILEAGE') return fail(res, 422, 'VALIDATION_ERROR', 'Mileage must not be lower than current vehicle mileage');
   }
   return next(error);

@@ -1,11 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Home, Fuel, Wrench, BarChart2, Settings, LogOut, User } from 'lucide-react';
+import { Home, Fuel, Zap, Wrench, BarChart2, LogOut, User } from 'lucide-react';
 import { ProfileModal } from './ProfileModal';
 import styles from './Sidebar.module.css';
 
 interface SidebarProps {
   activeTab?: string;
-  onTabChange?: (tab: 'garage' | 'fuel' | 'service' | 'reports' | 'settings') => void;
+  isElectric?: boolean;
+  onTabChange?: (tab: 'garage' | 'fuel' | 'service' | 'reports') => void;
   onLogout?: () => void;
   userName?: string;
   userEmail?: string;
@@ -21,6 +22,7 @@ interface SidebarProps {
 
 export const Sidebar: React.FC<SidebarProps> = ({
   activeTab = 'garage',
+  isElectric = false,
   onTabChange,
   onLogout,
   userName = '',
@@ -113,8 +115,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             className={`${styles.navItem} ${activeTab === 'fuel' ? styles.active : ''}`}
             onClick={() => onTabChange?.('fuel')}
           >
-            <Fuel size={18} />
-            <span>Заправки</span>
+            {isElectric ? <Zap size={18} /> : <Fuel size={18} />}
+            <span>{isElectric ? 'Зарядки' : 'Заправки'}</span>
           </button>
 
           <button
@@ -131,14 +133,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           >
             <BarChart2 size={18} />
             <span>Звіти</span>
-          </button>
-
-          <button
-            className={`${styles.navItem} ${activeTab === 'settings' ? styles.active : ''}`}
-            onClick={() => onTabChange?.('settings')}
-          >
-            <Settings size={18} />
-            <span>Налаштування</span>
           </button>
         </nav>
 
