@@ -1,4 +1,4 @@
-import { buildGeoapifyUrl, normalizeGeoapifyPlaces } from '../utils/places.js';
+import { buildGeoapifyUrl, normalizeGeoapifyPlaces, GEOAPIFY_CATEGORIES } from '../utils/places.js';
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const MAX_CACHE_ENTRIES = 100;
@@ -38,22 +38,28 @@ export async function fetchPlaces(query, {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs());
   try {
-    const response = await fetchImpl(buildGeoapifyUrl(query, apiKey, placesLimit()), {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-      signal: controller.signal,
-    });
-    if (!response.ok) {
-      // Never log response URL: it contains the private apiKey.
-      console.warn(`[DriveLog Maps] Geoapify returned HTTP ${response.status}`);
-      throw new PlacesProviderError();
-    }
-    const payload = await response.json();
-    if (payload?.type !== 'FeatureCollection' || !Array.isArray(payload.features)) {
-      console.warn('[DriveLog Maps] Geoapify returned an invalid Places response');
-      throw new PlacesProviderError();
-    }
-    const places = normalizeGeoapifyPlaces(payload.features, query);
+    // Fetch every category independently when no category is selected.
+    // A single mixed response with `limit` could omit charging stations entirely.
+    const categories = query.category ? [query.category] : Object.keys(GEOAPIFY_CATEGORIES);
+    const responses = await Promise.all(categories.map(async category => {
+      const response = await fetchImpl(buildGeoapifyUrl({ ...query, category }, apiKey, placesLimit()), {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        signal: controller.signal,
+      });
+      if (!response.ok) {
+        console.warn(`[DriveLog Maps] Geoapify ${category} returned HTTP ${response.status}`);
+        throw new PlacesProviderError();
+      }
+      const payload = await response.json();
+      if (payload?.type !== 'FeatureCollection' || !Array.isArray(payload.features)) {
+        console.warn(`[DriveLog Maps] Invalid Geoapify response for ${category}`);
+        throw new PlacesProviderError();
+      }
+      return payload.features;
+    }));
+    // Normalize once: dedupe places across categories and globally sort by distance.
+    const places = normalizeGeoapifyPlaces(responses.flat(), query);
     if (cache.size >= MAX_CACHE_ENTRIES) cache.delete(cache.keys().next().value);
     cache.set(cacheKey, { data: places, expires: now + CACHE_TTL_MS });
     return places;

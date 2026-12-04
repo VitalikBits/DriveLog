@@ -1,6 +1,6 @@
 import { calculateFuelConsumption } from '../utils/fuel-consumption.js';
 import { prisma } from '../config/prisma.js';
-import { isMileageChronologicallyValid } from '../utils/mileage-chronology.js';
+import { isMileageChronologicallyValid, isRecordDateChronologicallyValid } from '../utils/mileage-chronology.js';
 
 export class FuelLogError extends Error {
   constructor(code) { super(code); this.code = code; }
@@ -34,6 +34,9 @@ export async function listFuelLogs(userId, vehicleId) {
 }
 
 export async function createFuelLog(userId, vehicleId, data) {
+  if (!Number.isInteger(data.mileage) || data.mileage < 0 || data.mileage > 2000000) {
+    throw new FuelLogError('MILEAGE_OUT_OF_RANGE');
+  }
   return prisma.$transaction(async tx => {
     // Atomic conditional update: checks ownership and odometer monotonicity.
     // Equal mileage is valid. A lower mileage never changes the vehicle.
@@ -47,6 +50,9 @@ export async function createFuelLog(userId, vehicleId, data) {
       throw new FuelLogError('INVALID_MILEAGE');
     }
     const date = new Date(`${data.date}T00:00:00.000Z`);
+    if (!await isRecordDateChronologicallyValid(tx, vehicleId, date, 'fuel')) {
+      throw new FuelLogError('INCONSISTENT_DATE');
+    }
     if (!await isMileageChronologicallyValid(tx, vehicleId, date, data.mileage)) {
       throw new FuelLogError('INCONSISTENT_MILEAGE');
     }
