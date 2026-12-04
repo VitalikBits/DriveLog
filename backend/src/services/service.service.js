@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma.js';
+import { isMileageChronologicallyValid, isRecordDateChronologicallyValid } from '../utils/mileage-chronology.js';
 
 export class ServiceLogError extends Error {
   constructor(code) { super(code); this.code = code; }
@@ -35,6 +36,9 @@ export async function listServiceLogs(userId, vehicleId) {
 }
 
 export async function createServiceLog(userId, vehicleId, data) {
+  if (!Number.isInteger(data.mileage) || data.mileage < 0 || data.mileage > 2000000) {
+    throw new ServiceLogError('MILEAGE_OUT_OF_RANGE');
+  }
   return prisma.$transaction(async tx => {
     const updated = await tx.vehicle.updateMany({
       where: { id: vehicleId, userId, currentMileage: { lte: data.mileage } },
@@ -47,9 +51,16 @@ export async function createServiceLog(userId, vehicleId, data) {
       if (!vehicle) throw new ServiceLogError('NOT_FOUND');
       throw new ServiceLogError('INVALID_MILEAGE');
     }
+    const date = new Date(`${data.date}T00:00:00.000Z`);
+    if (!await isRecordDateChronologicallyValid(tx, vehicleId, date, 'service')) {
+      throw new ServiceLogError('INCONSISTENT_DATE');
+    }
+    if (!await isMileageChronologicallyValid(tx, vehicleId, date, data.mileage)) {
+      throw new ServiceLogError('INCONSISTENT_MILEAGE');
+    }
     return tx.serviceLog.create({ data: {
       vehicleId,
-      date: new Date(`${data.date}T00:00:00.000Z`),
+      date,
       mileage: data.mileage,
       category: data.category,
       description: data.description ?? null,

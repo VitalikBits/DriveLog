@@ -8,7 +8,7 @@ const calendarDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
 
 export const createFuelLogSchema = z.object({
   date: calendarDate,
-  mileage: z.number().int().min(0).max(2147483647),
+  mileage: z.number().int().min(0).max(2000000),
   liters: z.number().finite().positive().max(9999999),
   price_per_liter: z.number().finite().min(0).max(99999999).nullable().optional(),
   cost: z.number().finite().min(0).max(9999999999),

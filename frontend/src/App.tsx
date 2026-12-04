@@ -15,7 +15,7 @@ export default function App() {
   const [isLogin, setIsLogin] = useState(true);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
-  type Tab = 'garage' | 'fuel' | 'service' | 'reports' | 'settings';
+  type Tab = 'garage' | 'fuel' | 'service' | 'reports';
 
   const [activeTab, setActiveTab] = useState<Tab>(() => {
     const savedTab = sessionStorage.getItem('activeTab');
@@ -24,8 +24,7 @@ export default function App() {
       savedTab === 'garage' ||
       savedTab === 'fuel' ||
       savedTab === 'service' ||
-      savedTab === 'reports' ||
-      savedTab === 'settings'
+      savedTab === 'reports'
     ) {
       return savedTab;
     }
@@ -47,6 +46,13 @@ export default function App() {
   };
   const [selectedCarId, setSelectedCarId] = useState<string | null>(null);
   const [primaryCarId, setPrimaryCarId] = useState<string | null>(null);
+
+  // Визначаємо тип вибраного автомобіля
+  const selectedCar = cars.find(
+    car => String(car.id) === selectedCarId
+  );
+
+  const isElectric = selectedCar?.fuel_type === 'ELECTRIC';
 
   const [areCarPreferencesLoaded, setAreCarPreferencesLoaded] =
     useState(false);
@@ -329,6 +335,7 @@ export default function App() {
     <div style={{ display: 'flex', height: '100vh', width: '100vw', backgroundColor: '#faf9fa', overflow: 'hidden' }}>
       <Sidebar
         activeTab={activeTab}
+        isElectric={isElectric}
         onTabChange={(tab) => setActiveTab(tab)}
         userName={user?.name || 'Користувач'}
         userEmail={user?.email || ''}
@@ -370,7 +377,6 @@ export default function App() {
               onCarsUpdated={refreshCars}
             />
         )}
-
         {activeTab === 'reports' && (
           <ReportsPage
             cars={cars}
@@ -378,7 +384,6 @@ export default function App() {
             setSelectedCarId={setSelectedCarId}
           />
         )}
-        {activeTab === 'settings' && <div style={{ padding: '40px' }}><h2>Налаштування</h2></div>}
       </div>
     </div>
   );
