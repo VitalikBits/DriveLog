@@ -1,4 +1,3 @@
-
 import { useState, useRef, useEffect } from 'react';
 import type { FormEvent } from 'react';
 import styles from './AddServiceModal.module.css';
@@ -94,14 +93,28 @@ const parseMoney = (value: string) =>
 
 type MileageRecord = { date: string; mileage: number };
 
+// Найновіша дата у спільній історії автомобіля
+const getLatestRecordDate = (records: MileageRecord[]) =>
+  records.reduce((latest, record) => {
+    const recordDate = record.date.slice(0, 10);
+    return recordDate > latest ? recordDate : latest;
+  }, '');
+
+const getRecordDateError = (records: MileageRecord[], date: string) => {
+  const latest = getLatestRecordDate(records);
+  return latest && date < latest
+    ? `Дата не може бути ранішою за дату останнього запису ТО (${formatDisplayDate(latest)}).`
+    : '';
+};
+
 const getMileageError = (value: string, currentMileage?: number) => {
   const text = value.trim();
   const number = Number(text);
   if (!text) return 'Вкажіть пробіг';
   if (!/^\d+$/.test(text) || !Number.isSafeInteger(number) || number < 0)
     return 'Введіть ціле невід’ємне число';
-  if (number > 2147483647)
-    return 'Перевищено максимально допустимий пробіг';
+  if (number > 2000000)
+    return 'Максимальний пробіг — 2 000 000 км';
   if (currentMileage !== undefined && number < currentMileage)
     return `Пробіг не може бути меншим за поточний (${formatNumber(currentMileage)} км)`;
   return '';
@@ -179,6 +192,9 @@ export const AddServiceModal = (
     new Date(`${date}T00:00:00`)
   );
 
+  const [calendarMenu, setCalendarMenu] = useState<'month' | 'year' | null>(null);
+  useEffect(() => { setCalendarMenu(null); }, [openDropdown, vehicleId]);
+
   // Помилки та стан збереження
   const [errors, setErrors] = useState<
     Record<string, string>
@@ -196,6 +212,7 @@ export const AddServiceModal = (
   const [history, setHistory] = useState<{
     vehicleId: string;
     records: MileageRecord[];
+    serviceRecords: MileageRecord[];
   } | null>(null);
   const [historyFailedId, setHistoryFailedId] = useState<string | null>(null);
   const [mileageTouched, setMileageTouched] = useState(false);
@@ -209,7 +226,7 @@ export const AddServiceModal = (
       fuelService.getFuelLogs(vehicleId),
       serviceService.getServiceLogs(vehicleId),
     ]).then(([fuelLogs, serviceLogs]) => {
-      if (!cancelled) setHistory({ vehicleId, records: [...fuelLogs, ...serviceLogs] });
+      if (!cancelled) setHistory({ vehicleId, records: [...fuelLogs, ...serviceLogs], serviceRecords: serviceLogs });
     }).catch(error => {
       if (!cancelled) {
         console.error('Помилка завантаження історії пробігу:', error);
@@ -218,6 +235,11 @@ export const AddServiceModal = (
     });
     return () => { cancelled = true; };
   }, [isEdit, vehicleId]);
+
+  const currentHistory = history?.vehicleId === vehicleId ? history.serviceRecords : null;
+  const earliestDate = !isEdit && currentHistory ? getLatestRecordDate(currentHistory) : '';
+  const liveDateError = !isEdit && currentHistory ? getRecordDateError(currentHistory, date) : '';
+  const displayedDateError = errors.date || liveDateError;
 
   const liveMileageError = !isEdit && mileageTouched && mileage.trim()
     ? getMileageError(mileage, selectedCar?.current_mileage) ||
@@ -271,6 +293,10 @@ export const AddServiceModal = (
     setVehicleId(id);
     setMileage('');
     setMileageTouched(false);
+    if (id !== vehicleId) {
+      setHistory(null);
+      setHistoryFailedId(null);
+    }
     setOpenDropdown(null);
 
     // Очищення всіх помилок при зміні автомобіля
@@ -436,13 +462,30 @@ export const AddServiceModal = (
         }
 
         const [fuelLogs, serviceLogs] = history;
-        setHistory({ vehicleId, records: [...fuelLogs, ...serviceLogs] });
+        const records = [...fuelLogs, ...serviceLogs];
+        setHistory({ vehicleId, records, serviceRecords: serviceLogs });
+        const dateError = getRecordDateError(serviceLogs, date);
+        if (dateError) {
+          setErrors(prev => ({ ...prev, date: dateError }));
+          return;
+        }
         const mileageNumber = Number(mileage);
-        const chronologyError = getChronologyError([...fuelLogs, ...serviceLogs], date, mileageNumber);
+        const chronologyError = getChronologyError(records, date, mileageNumber);
         if (chronologyError) {
           setErrors(prev => ({ ...prev, mileage: chronologyError }));
           return;
         }
+
+        // Підтвердження після всіх перевірок, перед POST-запитом
+        const confirmed = window.confirm(
+          `Ви впевнені, що хочете зберегти цей запис ТО?\n\n` +
+          `Автомобіль: ${selectedCar?.brand ?? ''} ${selectedCar?.model ?? ''}\n` +
+          `Дата: ${formatDisplayDate(date)}\n` +
+          `Пробіг: ${formatNumber(mileageNumber)} км\n` +
+          `Загальна сума: ${formatNumber(totalCost)} грн\n\n` +
+          'Після збереження дату та пробіг неможливо буде змінити, а запис — видалити.'
+        );
+        if (!confirmed) return;
 
         // Повний payload для POST
         await props.onSave(vehicleId, {
@@ -473,14 +516,16 @@ export const AddServiceModal = (
   };
 
   // Дані календаря
-  const currentYear = new Date().getFullYear();
-
-  const years = Array.from(
-    { length: currentYear - 1899 },
-    (_, index) => currentYear - index
-  );
-
-  const calendarYear = calendarDate.getFullYear();
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const years = Array.from(new Set([
+    currentYear,
+    ...(currentHistory ?? []).map(log => Number(log.date.slice(0, 4))),
+  ])).filter(year => Number.isInteger(year) && year > 0 && year <= currentYear)
+    .sort((a, b) => b - a);
+  const availableMonths = monthNames.map((_, index) => index);
+  const calendarYear = years.includes(calendarDate.getFullYear())
+    ? calendarDate.getFullYear() : currentYear;
   const calendarMonth = calendarDate.getMonth();
 
   const firstDayIndex = (
@@ -629,7 +674,7 @@ export const AddServiceModal = (
                     disabled={isEdit}
                     aria-expanded={openDropdown === 'calendar'}
                     className={`${styles.customSelectBtn}
-                      ${errors.date
+                      ${displayedDateError
                         ? styles.inputError : ''}`}
                     onClick={event => {
                       event.stopPropagation();
@@ -665,44 +710,44 @@ export const AddServiceModal = (
                       }
                     >
                       <div className={styles.calendarHeader}>
-                        <select
-                          aria-label="Місяць"
-                          className={styles.calendarHeaderSelect}
-                          value={calendarMonth}
-                          onChange={event =>
-                            setCalendarDate(new Date(
-                              calendarYear,
-                              Number(event.target.value),
-                              1
-                            ))
-                          }
-                        >
-                          {monthNames.map((month, index) => (
-                            <option key={month} value={index}>
-                              {month}
-                            </option>
-                          ))}
-                        </select>
-
-                        <select
-                          aria-label="Рік"
-                          className={styles.calendarHeaderSelect}
-                          value={calendarYear}
-                          onChange={event =>
-                            setCalendarDate(new Date(
-                              Number(event.target.value),
-                              calendarMonth,
-                              1
-                            ))
-                          }
-                        >
-                          {years.map(year => (
-                            <option key={year} value={year}>
-                              {year}
-                            </option>
-                          ))}
-                        </select>
+                        {(['month', 'year'] as const).map(kind => (
+                          <div key={kind} style={{ position: 'relative' }}>
+                            <button type="button" aria-label={kind === 'month' ? 'Місяць' : 'Рік'}
+                              aria-expanded={calendarMenu === kind}
+                              onClick={() => setCalendarMenu(prev => prev === kind ? null : kind)}
+                              style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 12px', border: '1px solid #e2e8f0', borderRadius: 8, background: '#fff', color: '#1a1515', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+                              {kind === 'month' ? monthNames[calendarMonth] : calendarYear}
+                              <span className={styles.selectArrow} />
+                            </button>
+                            {calendarMenu === kind && (
+                              <div className={styles.dropdownMenu} style={{ position: 'absolute', top: 'calc(100% + 4px)', left: kind === 'month' ? 0 : 'auto', right: kind === 'year' ? 0 : 'auto', width: kind === 'month' ? 140 : 100, maxHeight: 160, overflowY: 'auto', zIndex: 120 }}>
+                                {(kind === 'month' ? availableMonths : years).map(value => {
+                                  const active = value === (kind === 'month' ? calendarMonth : calendarYear);
+                                  return <button type="button" key={value} className={`${styles.dropdownItem} ${active ? styles.dropdownItemActive : ''}`} onClick={() => {
+                                    const year = kind === 'year' ? value : calendarYear;
+                                    const month = kind === 'month' ? value : calendarMonth;
+                                    setCalendarDate(new Date(year, month, 1));
+                                    setCalendarMenu(null);
+                                  }}><span>{kind === 'month' ? monthNames[value] : value}</span>{active && <span className={styles.checkIcon}>✓</span>}</button>;
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        ))}
                       </div>
+
+                      {!isEdit && earliestDate && (
+                        <div style={{ fontSize: '12px', color: '#64748b', margin: '0 0 8px', textAlign: 'center' }}>
+                          Доступно з {formatDisplayDate(earliestDate)}
+                        </div>
+                      )}
+                      {!isEdit && vehicleId && !currentHistory && (
+                        <div role="status" style={{ fontSize: '12px', color: '#64748b', marginBottom: '8px' }}>
+                          {historyFailedId === vehicleId
+                            ? 'Історія недоступна. Перевіримо при збереженні.'
+                            : 'Перевіряємо доступні дати...'}
+                        </div>
+                      )}
 
                       <div className={styles.calendarGrid}>
                         {[
@@ -741,7 +786,7 @@ export const AddServiceModal = (
                               <button
                                 type="button"
                                 key={day}
-                                disabled={cellDate > today}
+                                disabled={cellDate > today || (!!earliestDate && cellDate < earliestDate)}
                                 aria-pressed={cellDate === date}
                                 className={`${styles.calendarDayCell}
                                   ${cellDate === date
@@ -763,9 +808,9 @@ export const AddServiceModal = (
                   )}
                 </div>
 
-                {errors.date && (
-                  <span className={styles.errorText}>
-                    {errors.date}
+                {displayedDateError && (
+                  <span className={styles.errorText} role="alert">
+                    {displayedDateError}
                   </span>
                 )}
               </div>

@@ -207,6 +207,25 @@ export const AddEditVehicleModal: React.FC<AddEditVehicleModalProps> = ({
   };
 
 
+  // Єдина перевірка пробігу при введенні та збереженні
+  const getMileageError = (value: string): string => {
+    const text = value.trim();
+    const parsedMileage = Number(text.replace(',', '.'));
+    if (!text) return 'Введіть пробіг';
+    if (!Number.isFinite(parsedMileage)) return 'Має бути числом';
+    if (parsedMileage < 0) return "Пробіг не може бути від'ємним";
+    if (!/^\d+$/.test(text) || !Number.isInteger(parsedMileage))
+      return 'Пробіг має бути цілим числом';
+    if (parsedMileage > 2_000_000)
+      return 'Максимальний пробіг — 2 000 000 км';
+    if (isEditMode && initialData?.current_mileage !== undefined) {
+      const currentMileage = Number(initialData.current_mileage);
+      if (parsedMileage < currentMileage)
+        return `Пробіг не може бути меншим за поточний (${currentMileage.toLocaleString('uk-UA')} км)`;
+    }
+    return '';
+  };
+
   const validate = () => {
     const newErrors: { [key: string]: string } = {};
 
@@ -234,29 +253,8 @@ export const AddEditVehicleModal: React.FC<AddEditVehicleModalProps> = ({
     }
 
 
-    // Валідація пробігу
-    const parsedMileage = Number(mileage.trim().replace(',', '.'));
-
-    if (!mileage.trim()) {
-      newErrors.mileage = "Введіть пробіг";
-    } else if (!Number.isFinite(parsedMileage)) {
-      newErrors.mileage = "Має бути числом";
-    } else if (parsedMileage < 0) {
-      newErrors.mileage = "Пробіг не може бути від'ємним";
-    } else if (!Number.isInteger(parsedMileage)) {
-      newErrors.mileage = "Пробіг має бути цілим числом";
-    } else if (
-      isEditMode &&
-      initialData &&
-      initialData.current_mileage !== undefined
-    ) {
-      const initialMileageNum = Number(initialData.current_mileage);
-
-      if (parsedMileage < initialMileageNum) {
-        newErrors.mileage =
-          `Пробіг не може бути меншим за поточний (${initialMileageNum} км)`;
-      }
-    }
+    const mileageError = getMileageError(mileage);
+    if (mileageError) newErrors.mileage = mileageError;
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -474,14 +472,15 @@ export const AddEditVehicleModal: React.FC<AddEditVehicleModalProps> = ({
             </div>
 
             <div className={styles.field}>
-              <label>Початковий пробіг, км <span>*</span></label>
+              <label>{isEditMode ? 'Поточний пробіг, км' : 'Початковий пробіг, км'} <span>*</span></label>
               <input
                 type="text"
+                inputMode="numeric"
                 placeholder="Наприклад, 180000"
                 value={mileage}
                 onChange={(e) => {
                   setMileage(e.target.value);
-                  clearError('mileage');
+                  setErrors(prev => ({ ...prev, mileage: getMileageError(e.target.value) }));
                 }}
                 className={errors.mileage ? styles.inputError : ''}
               />
