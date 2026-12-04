@@ -7,7 +7,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: 12px;
     overflow: hidden;
     border-radius: 16px;
     background-color: rgba(17, 24, 39, 0.45);
@@ -25,7 +25,7 @@
     max-width: 440px;
     max-height: 100%;
     margin: auto;
-    padding: 22px;
+    padding: 20px 22px;
     overflow-x: hidden;
     overflow-y: auto;
     border: none;
@@ -37,6 +37,7 @@
     animation: modalAppear 0.2s ease-out;
     scrollbar-width: thin;
     scrollbar-color: #d1d5db transparent;
+    overscroll-behavior: contain;
 }
 
 .modal:focus {
@@ -98,7 +99,7 @@
     align-items: center;
     gap: 14px;
     padding-right: 28px;
-    padding-bottom: 16px;
+    padding-bottom: 14px;
     border-bottom: 1px solid #e5e7eb;
 }
 
@@ -146,8 +147,8 @@
 .info {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    padding: 18px 0;
+    gap: 12px;
+    padding: 14px 0;
 }
 
 
@@ -217,12 +218,47 @@
 }
 
 
+/* Список контактних телефонів */
+
+.phoneList {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    min-width: 0;
+}
+
+
+/* Клікабельний номер телефону */
+
+.phoneLink {
+    color: #94132f;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: color 0.2s ease;
+}
+
+.phoneLink:hover {
+    color: #7c1028;
+    text-decoration: underline;
+}
+
+.phoneLink:focus-visible {
+    outline: 2px solid #94132f;
+    outline-offset: 3px;
+    border-radius: 3px;
+}
+
+
 /* Нижня панель кнопок */
 
 .actions {
     display: flex;
     gap: 10px;
-    padding-top: 16px;
+    padding-top: 14px;
     border-top: 1px solid #e5e7eb;
 }
 
@@ -329,7 +365,6 @@
         max-height: 100%;
         padding: 18px;
         border-radius: 12px;
-        overscroll-behavior: contain;
     }
     .close {
         top: 8px;
@@ -350,8 +385,8 @@
         font-size: 18px;
     }
     .info {
-        gap: 14px;
-        padding: 16px 0;
+        gap: 12px;
+        padding: 14px 0;
     }
     .infoRow {
         gap: 12px;
@@ -402,7 +437,8 @@
     .infoRow {
         gap: 10px;
     }
-    .value {
+    .value,
+    .phoneLink {
         font-size: 13px;
     }
     .actions {

@@ -12,7 +12,7 @@ import LocationSearch from './LocationSearch';
 import PlacesList from './PlacesList';
 import PlaceDetailsModal from './PlaceDetailsModal';
 
-import { DEFAULT_RADIUS } from './mapConfig';
+import { DEFAULT_RADIUS, isCategoryAvailable } from './mapConfig';
 
 import { getPlaces } from '../../services/placesService';
 import { getCurrentLocation } from '../../services/geolocationService';
@@ -29,7 +29,11 @@ import type {
 } from '../../types/places.types';
 
 // Головна сторінка карти
-export default function MapsPage() {
+interface MapsPageProps {
+    fuelType?: string | null;
+}
+
+export default function MapsPage({ fuelType }: MapsPageProps) {
     // Центр пошуку
     const [location, setLocation] =
         useState<SearchLocation | null>(null);
@@ -251,9 +255,6 @@ export default function MapsPage() {
                         lon: location.lon,
                         radius_km: radius,
 
-                        ...(category !== 'ALL'
-                            ? { category }
-                            : {}),
                     },
                     controller.signal
                 );
@@ -277,7 +278,7 @@ export default function MapsPage() {
         void loadPlaces();
 
         return () => controller.abort();
-    }, [location, category, radius, retryCount]);
+    }, [location, radius, retryCount]);
 
     // Скасування застарілих операцій при виході зі сторінки
     useEffect(() => {
@@ -288,20 +289,14 @@ export default function MapsPage() {
 
     // Локальна фільтрація за назвою
     const filteredPlaces = useMemo(() => {
-        const query = searchQuery
-            .trim()
-            .toLocaleLowerCase('uk-UA');
-
-        if (!query) {
-            return places;
-        }
+        const query = searchQuery.trim().toLocaleLowerCase('uk-UA');
 
         return places.filter((place) =>
-            place.name
-                .toLocaleLowerCase('uk-UA')
-                .includes(query)
+            isCategoryAvailable(place.category, fuelType) &&
+            (category === 'ALL' || place.category === category) &&
+            (!query || place.name.toLocaleLowerCase('uk-UA').includes(query))
         );
-    }, [places, searchQuery]);
+    }, [places, searchQuery, fuelType, category]);
 
     // Зміна пошукового запиту
     function handleSearchChange(query: string) {
@@ -351,8 +346,7 @@ export default function MapsPage() {
                 <h1>Карта</h1>
 
                 <p>
-                    Знаходьте СТО, АЗС та інші автомобільні
-                    об'єкти поблизу
+                    Знаходьте автомобільні об'єкти поблизу та переглядайте їх на карті
                 </p>
             </header>
 
@@ -375,6 +369,7 @@ export default function MapsPage() {
                 <div className={styles.divider} />
 
                 <MapFilters
+                    fuelType={fuelType}
                     category={category}
                     radius={radius}
                     onCategoryChange={handleCategoryChange}

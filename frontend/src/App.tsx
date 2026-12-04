@@ -389,7 +389,12 @@ export default function App() {
           </div>
         )}
 
-        {activeTab === 'maps' && <MapsPage />}
+        {activeTab === 'maps' && (
+          <MapsPage
+            key={selectedCar?.fuel_type ?? 'no-car'}
+            fuelType={selectedCar?.fuel_type}
+          />
+        )}
       </div >
     </div >
   );

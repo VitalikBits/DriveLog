@@ -3,7 +3,8 @@ export type PlaceCategory =
   | 'SERVICE'
   | 'GAS_STATION'
   | 'CAR_WASH'
-  | 'PARTS_SHOP';
+  | 'PARTS_SHOP'
+  | 'CHARGING_STATION';
 
 // Категорії для фільтрації на фронтенді
 export type PlaceCategoryFilter = 'ALL' | PlaceCategory;

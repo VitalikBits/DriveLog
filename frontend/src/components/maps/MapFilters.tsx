@@ -11,6 +11,7 @@ import {
     CATEGORY_FILTERS,
     PLACE_CATEGORIES,
     SEARCH_RADII,
+    isCategoryAvailable,
 } from './mapConfig';
 
 import type {
@@ -23,6 +24,7 @@ import styles from './MapFilters.module.css';
 // Вхідні параметри компонента фільтрації
 interface MapFiltersProps {
     category: PlaceCategoryFilter;
+    fuelType?: string | null;
     radius: SearchRadius;
     onCategoryChange: (category: PlaceCategoryFilter) => void;
     onRadiusChange: (radius: SearchRadius) => void;
@@ -32,6 +34,7 @@ interface MapFiltersProps {
 export default function MapFilters({
     category,
     radius,
+    fuelType,
     onCategoryChange,
     onRadiusChange,
 }: MapFiltersProps) {
@@ -106,28 +109,32 @@ export default function MapFilters({
                 role="group"
                 aria-label="Категорії автомобільних об'єктів"
             >
-                {CATEGORY_FILTERS.map((filter) => {
-                    const Icon =
-                        filter.value === 'ALL'
-                            ? Layers
-                            : PLACE_CATEGORIES[filter.value].icon;
+                {CATEGORY_FILTERS
+                    .filter((filter) =>
+                        isCategoryAvailable(filter.value, fuelType)
+                    )
+                    .map((filter) => {
+                        const Icon =
+                            filter.value === 'ALL'
+                                ? Layers
+                                : PLACE_CATEGORIES[filter.value].icon;
 
-                    const isActive = category === filter.value;
+                        const isActive = category === filter.value;
 
-                    return (
-                        <button
-                            key={filter.value}
-                            type="button"
-                            className={`${styles.filterButton} ${isActive ? styles.active : ''
-                                }`}
-                            aria-pressed={isActive}
-                            onClick={() => onCategoryChange(filter.value)}
-                        >
-                            <Icon size={16} aria-hidden="true" />
-                            <span>{filter.label}</span>
-                        </button>
-                    );
-                })}
+                        return (
+                            <button
+                                key={filter.value}
+                                type="button"
+                                className={`${styles.filterButton} ${isActive ? styles.active : ''
+                                    }`}
+                                aria-pressed={isActive}
+                                onClick={() => onCategoryChange(filter.value)}
+                            >
+                                <Icon size={16} aria-hidden="true" />
+                                <span>{filter.label}</span>
+                            </button>
+                        );
+                    })}
             </div>
 
             {/* Кастомний вибір радіуса пошуку */}

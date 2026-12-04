@@ -1,4 +1,4 @@
-import { Wrench, Fuel, Bubbles, Settings } from 'lucide-react';
+import { Wrench, Fuel, Bubbles, Settings, Zap } from 'lucide-react';
 
 import type {
   PlaceCategory,
@@ -22,6 +22,14 @@ export const PLACE_CATEGORIES = {
     color: '#D97706',
     background: '#FFF0DB',
     icon: Fuel,
+  },
+
+  CHARGING_STATION: {
+    label: 'Зарядна станція',
+    fullLabel: 'Зарядна станція для електромобілів',
+    color: '#16A34A',
+    background: '#DCFCE7',
+    icon: Zap,
   },
 
   CAR_WASH: {
@@ -58,9 +66,26 @@ export const CATEGORY_FILTERS: {
   { value: 'ALL', label: 'Усі' },
   { value: 'SERVICE', label: 'СТО' },
   { value: 'GAS_STATION', label: 'АЗС' },
+  { value: 'CHARGING_STATION', label: 'Зарядні станції' },
   { value: 'CAR_WASH', label: 'Автомийки' },
   { value: 'PARTS_SHOP', label: 'Автозапчастини' },
 ];
+
+// Перевірка доступності категорії для автомобіля
+export function isCategoryAvailable(
+  category: PlaceCategoryFilter,
+  fuelType?: string | null
+): boolean {
+  if (fuelType === 'ELECTRIC') {
+    return category !== 'GAS_STATION';
+  }
+
+  if (!fuelType || fuelType === 'HYBRID') {
+    return true;
+  }
+
+  return category !== 'CHARGING_STATION';
+}
 
 // Доступні радіуси пошуку
 export const SEARCH_RADII: SearchRadius[] = [

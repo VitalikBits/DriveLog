@@ -33,6 +33,16 @@ export default function PlaceDetailsModal({
 
   const CategoryIcon = config.icon;
 
+  // Формування списку контактних телефонів
+  const phoneNumbers = Array.from(
+    new Set(
+      (place.phone ?? '')
+        .split(/[;,\n]+/)
+        .map((phone) => phone.trim())
+        .filter(Boolean)
+    )
+  );
+
   // Форматування відстані
   const distance = place.distance_km.toLocaleString(
     'uk-UA',
@@ -157,21 +167,34 @@ export default function PlaceDetailsModal({
             </div>
           </div>
 
-          {/* Номер телефону */}
+          {/* Контактні телефони */}
           <div className={styles.infoRow}>
-            <Phone
-              size={21}
-              aria-hidden="true"
-            />
+            <Phone size={21} aria-hidden="true" />
 
             <div className={styles.infoText}>
               <span className={styles.label}>
-                Телефон
+                {phoneNumbers.length > 1
+                  ? 'Телефони'
+                  : 'Телефон'}
               </span>
 
-              <span className={styles.value}>
-                {place.phone?.trim() || 'Не вказано'}
-              </span>
+              {phoneNumbers.length > 0 ? (
+                <div className={styles.phoneList}>
+                  {phoneNumbers.map((phone) => (
+                    <a
+                      key={phone}
+                      className={styles.phoneLink}
+                      href={`tel:${phone.replace(/[^\d+]/g, '')}`}
+                    >
+                      {phone}
+                    </a>
+                  ))}
+                </div>
+              ) : (
+                <span className={styles.value}>
+                  Не вказано
+                </span>
+              )}
             </div>
           </div>
         </div>

@@ -153,6 +153,7 @@ export default function MapView({
         const categories = [
             'SERVICE',
             'GAS_STATION',
+            'CHARGING_STATION',
             'CAR_WASH',
             'PARTS_SHOP',
         ] as const;
