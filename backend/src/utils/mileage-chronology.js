@@ -26,3 +26,25 @@ export async function isMileageChronologicallyValid(tx, vehicleId, date, mileage
   }
   return true;
 }
+
+/**
+ * Per-module date guard. Latest date in the SAME module only.
+ * A matching calendar day is allowed; a past day is not.
+ * A future date in the Europe/Kyiv calendar is never allowed.
+ * `today` is injectable for deterministic tests.
+ */
+export async function isRecordDateChronologicallyValid(tx, vehicleId, date, module, today = new Date()) {
+  if (module !== 'fuel' && module !== 'service') throw new Error('Invalid log module');
+  const requestedDay = date.toISOString().slice(0, 10);
+  const currentKyivDay = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Europe/Kyiv', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(today);
+  if (requestedDay > currentKyivDay) return false;
+  const model = module === 'fuel' ? tx.fuelLog : tx.serviceLog;
+  const last = await model.findFirst({
+    where: { vehicleId },
+    orderBy: { date: 'desc' },
+    select: { date: true },
+  });
+  return last == null || requestedDay >= last.date.toISOString().slice(0, 10);
+}

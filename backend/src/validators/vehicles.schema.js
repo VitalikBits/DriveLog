@@ -16,7 +16,7 @@ export const createVehicleSchema = z.object({
   fuel_type: fields.fuel_type,
   engine_volume: fields.engine_volume.optional(),
   photo_url: fields.photo_url.optional(),
-  initial_mileage: z.number().int().min(0).max(2147483647),
+  initial_mileage: z.number().int().min(0).max(2000000),
 }).strict();
 export const patchVehicleSchema = z.object(Object.fromEntries(
   Object.entries(fields).map(([name, schema]) => [name, schema.optional()])

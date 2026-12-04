@@ -2,6 +2,7 @@
 export const GEOAPIFY_CATEGORIES = Object.freeze({
   SERVICE: 'service.vehicle.repair',
   GAS_STATION: 'service.vehicle.fuel',
+  CHARGING_STATION: 'service.vehicle.charging_station',
   CAR_WASH: 'service.vehicle.car_wash',
   // Geoapify currently groups auto-related retailers under a broad category.
   // We only return true auto-parts shops identified by their OSM shop tag.
@@ -46,6 +47,7 @@ function classify(props) {
   const categories = Array.isArray(props.categories) ? props.categories : [];
   const raw = rawTags(props);
   if (raw.shop === 'car_parts') return 'PARTS_SHOP';
+  if (categories.some(c => c === 'service.vehicle.charging_station' || c.startsWith('service.vehicle.charging_station.'))) return 'CHARGING_STATION';
   if (categories.some(c => c === 'service.vehicle.car_wash' || c.startsWith('service.vehicle.car_wash.'))) return 'CAR_WASH';
   if (categories.some(c => c === 'service.vehicle.fuel' || c.startsWith('service.vehicle.fuel.'))) return 'GAS_STATION';
   if (categories.some(c => c === 'service.vehicle.repair' || c.startsWith('service.vehicle.repair.'))) return 'SERVICE';
