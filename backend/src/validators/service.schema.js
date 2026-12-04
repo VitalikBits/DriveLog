@@ -12,7 +12,7 @@ const optionalText = max => z.string().max(max).nullable().optional();
 
 export const createServiceSchema = z.object({
   date,
-  mileage: z.number().int().min(0),
+  mileage: z.number().int().min(0).max(2000000),
   category,
   description: optionalText(10000),
   service_location: optionalText(255),
