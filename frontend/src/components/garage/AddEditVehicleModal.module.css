@@ -15,17 +15,18 @@
 
 .modal {
     background: #ffffff;
-    border-radius: 16px;
-    width: 540px;
+    border-radius: 20px;
+    width: 580px;
     max-width: 100%;
     max-height: 90vh;
     max-height: 90dvh;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
     box-sizing: border-box;
     overflow: hidden;
     min-width: 0;
+    font-family: inherit;
 }
 
 
@@ -35,15 +36,15 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 20px 24px;
+    padding: 22px 28px;
     gap: 12px;
     flex-shrink: 0;
 }
 
 .title {
-    font-size: 18px;
+    font-size: 20px;
     font-weight: 700;
-    color: #111827;
+    color: #1a1515;
     margin: 0;
     line-height: 1.4;
     overflow-wrap: anywhere;
@@ -80,8 +81,8 @@
 .form {
     display: flex;
     flex-direction: column;
-    padding: 16px 24px;
-    gap: 12px;
+    padding: 20px 28px;
+    gap: 20px;
     overflow-y: auto;
     overflow-x: hidden;
     min-height: 0;
@@ -122,7 +123,7 @@
 }
 
 .imageUploadBox:hover {
-    border-color: #8b0000;
+    border-color: #94132f;
 }
 
 .imagePreviewContainer {
@@ -165,7 +166,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #8b0000;
+    color: #94132f;
     margin-bottom: 2px;
     flex-shrink: 0;
 }
@@ -189,7 +190,7 @@
 .row {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 16px;
+    column-gap: 20px;
     row-gap: 12px;
     align-items: start;
     min-width: 0;
@@ -199,19 +200,20 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
     position: relative;
-    min-height: 78px;
+    min-height: 0;
 }
 
 .field label {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
-    color: #374151;
+    color: #212529;
     text-align: left;
     line-height: 1.4;
-    min-height: 34px;
+    min-height: 0;
     overflow-wrap: break-word;
+    margin: 0;
 }
 
 .field label span {
@@ -226,14 +228,16 @@
     width: 100%;
     min-width: 0;
     min-height: 42px;
-    padding: 10px 12px;
+    padding: 8px 14px;
     background-color: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
     font-size: 14px;
-    color: #111827;
+    color: #212529;
     outline: none;
     box-sizing: border-box;
+    font-family: inherit;
+    line-height: 1.4;
 }
 
 .field select {
@@ -247,13 +251,13 @@
 }
 
 .field input::placeholder {
-    color: #9ca3af;
+    color: #a09a9a;
 }
 
 .field input:focus,
 .field select:focus {
-    border-color: #8b0000;
-    box-shadow: 0 0 0 3px rgba(139, 0, 0, 0.08);
+    border-color: #94132f;
+    box-shadow: 0 0 0 3px rgba(148, 19, 47, 0.1);
 }
 
 
@@ -265,7 +269,7 @@
 }
 
 .errorText {
-    font-size: 11px;
+    font-size: 12px;
     color: #dc2626;
     line-height: 1.4;
     text-align: left;
@@ -287,33 +291,42 @@
     justify-content: center;
     align-items: stretch;
     gap: 12px;
-    padding: 16px 24px 0;
-    margin: 8px -24px 0;
+    padding: 16px 28px 0;
+    margin: 0 -28px 0;
     border-top: 1px solid #e5e7eb;
 }
 
 .cancelBtn {
-    background-color: #f3f4f6;
+    background-color: #f1f3f5;
     border: none;
-    padding: 10px 24px;
-    border-radius: 8px;
+    padding: 12px 14px;
+    border-radius: 10px;
     font-size: 14px;
     font-weight: 600;
-    color: #374151;
+    color: #495057;
     cursor: pointer;
-    min-height: 42px;
+    min-height: 44px;
+    flex: 1;
+    min-width: 0;
+    font-family: inherit;
+    line-height: 1.3;
 }
 
 .saveBtn {
-    background-color: #8b0000;
+    background-color: #94132f;
     border: none;
-    padding: 10px 24px;
-    border-radius: 8px;
+    padding: 12px 14px;
+    border-radius: 10px;
     font-size: 14px;
     font-weight: 600;
     color: #ffffff;
     cursor: pointer;
-    min-height: 42px;
+    min-height: 44px;
+    flex: 1;
+    min-width: 0;
+    font-family: inherit;
+    line-height: 1.3;
+    box-shadow: 0 2px 8px rgba(148, 19, 47, .25);
 }
 
 .saveBtn:disabled {
@@ -328,11 +341,11 @@
     width: 100%;
     min-width: 0;
     min-height: 42px;
-    padding: 10px 12px;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
+    padding: 8px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
     font-size: 14px;
-    color: #111827;
+    color: #212529;
     background-color: #ffffff;
     display: flex;
     align-items: center;
@@ -341,10 +354,12 @@
     cursor: pointer;
     box-sizing: border-box;
     position: relative;
+    font-family: inherit;
+    line-height: 1.4;
 }
 
 .customSelectBtn:hover {
-    border-color: #8b0000;
+    border-color: #94132f;
 }
 
 .customSelectBtn>span:first-child {
@@ -400,12 +415,12 @@
 
 .dropdownItemActive {
     background-color: #fdf2f4;
-    color: #8b1a2b;
+    color: #94132f;
     font-weight: 600;
 }
 
 .checkIcon {
-    color: #8b1a2b;
+    color: #94132f;
     font-weight: 700;
 }
 
@@ -562,4 +577,76 @@
     .saveBtn {
         width: 100%;
     }
+}
+
+
+/* Узгоджені стани кнопок */
+
+.cancelBtn:hover {
+    background-color: #e9ecef;
+}
+
+.saveBtn:not(:disabled):hover {
+    background-color: #7c1028;
+}
+
+.field:has(.dropdownMenu) {
+    z-index: 70;
+}
+
+
+/* Компактні відступи: використовуємо наявний проміжок для помилки. */
+
+.form {
+    gap: 0;
+}
+
+.imageUploadBox {
+    margin-bottom: 16px;
+}
+
+.row {
+    row-gap: 0;
+}
+
+.field {
+    gap: 6px;
+    margin-bottom: 20px;
+}
+
+.field:has(.errorText) {
+    margin-bottom: 0;
+}
+
+.errorText {
+    line-height: 14px;
+}
+
+@media (max-width: 600px) {
+    .form {
+        gap: 0;
+    }
+    .row {
+        row-gap: 0;
+    }
+    .imageUploadBox {
+        margin-bottom: 12px;
+    }
+    .field {
+        margin-bottom: 20px;
+    }
+    .field:has(.errorText) {
+        margin-bottom: 0;
+    }
+}
+
+
+/* Наближаємо повідомлення до відповідного інпуту. */
+
+.field .errorText {
+    margin-top: -3px;
+}
+
+.field:has(.errorText) {
+    margin-bottom: 3px;
 }

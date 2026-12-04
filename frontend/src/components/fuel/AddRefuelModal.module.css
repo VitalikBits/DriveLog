@@ -984,3 +984,108 @@
     pointer-events: none;
     transition: transform 0.15s ease;
 }
+
+
+/* Mobile modal: isolate scroll content from the fixed footer. */
+
+.formBody {
+    flex: 1 1 auto;
+    position: relative;
+    isolation: isolate;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.footer {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+}
+
+
+/* Compact calendar, matching the service form. */
+
+.fieldGroup .calendarDropdown {
+    width: 270px;
+    max-width: 100%;
+    padding: 14px;
+}
+
+.calendarGrid {
+    gap: 4px;
+}
+
+.calendarDayCell {
+    height: 28px;
+}
+
+.calendarHeader .selectArrow {
+    transform: rotate(45deg) !important;
+}
+
+.calendarHeader .selectArrow[style*="180deg"] {
+    transform: rotate(225deg) !important;
+}
+
+@media (max-width: 600px) {
+    .fieldGroup .calendarDropdown {
+        left: 0;
+        right: auto;
+        width: 270px;
+        max-width: 100%;
+    }
+    .calendarDayCell {
+        height: 28px;
+    }
+}
+
+
+/* Preserve intrinsic content height while allowing scrolling. */
+
+.form {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.formBody {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+
+/* Keep the fieldset scrollable and the footer outside its scroll area. */
+
+.modal {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+}
+
+.form {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.formBody {
+    display: block;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    touch-action: pan-y;
+    box-sizing: border-box;
+}
+
+
+/* Compact validation: use part of the existing row gap. */
+
+.fieldGroup {
+    min-height: 0;
+}
+
+.fieldGroup>.errorText {
+    margin-top: -3px;
+    margin-bottom: -12px;
+    font-size: 11px;
+    line-height: 1.4;
+}
