@@ -1,9 +1,9 @@
 .overlay {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
+    inset: 0;
+    width: 100%;
     height: 100vh;
+    height: 100dvh;
     background-color: rgba(0, 0, 0, 0.4);
     display: flex;
     align-items: center;
@@ -15,29 +15,39 @@
 
 .modal {
     background: #ffffff;
-    border-radius: 16px;
-    width: 540px;
+    border-radius: 20px;
+    width: 580px;
     max-width: 100%;
     max-height: 90vh;
+    max-height: 90dvh;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
     box-sizing: border-box;
     overflow: hidden;
+    min-width: 0;
+    font-family: inherit;
 }
+
+
+/* Заголовок модального вікна */
 
 .header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 20px 24px;
+    padding: 22px 28px;
+    gap: 12px;
+    flex-shrink: 0;
 }
 
 .title {
-    font-size: 18px;
+    font-size: 20px;
     font-weight: 700;
-    color: #111827;
+    color: #1a1515;
     margin: 0;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
 }
 
 .closeBtn {
@@ -50,6 +60,7 @@
     justify-content: center;
     padding: 4px;
     border-radius: 4px;
+    flex-shrink: 0;
 }
 
 .closeBtn:hover {
@@ -61,24 +72,36 @@
     width: 100%;
     height: 1px;
     background-color: #e5e7eb;
+    flex-shrink: 0;
 }
+
+
+/* Основна частина форми */
 
 .form {
     display: flex;
     flex-direction: column;
-    padding: 16px 24px;
-    gap: 12px;
+    padding: 20px 28px;
+    gap: 20px;
     overflow-y: auto;
-    max-height: calc(90vh - 80px);
-    /* Повністю ховаємо видиму смугу прокрутки всередині форми, залишаючи сам скрол робочим */
+    overflow-x: hidden;
+    min-height: 0;
+    min-width: 0;
+    box-sizing: border-box;
+    overscroll-behavior: contain;
     scrollbar-width: none;
-    /* для Firefox */
 }
 
 .form::-webkit-scrollbar {
     display: none;
-    /* для Chrome, Safari, Edge */
 }
+
+.form>* {
+    flex-shrink: 0;
+}
+
+
+/* Завантаження фотографії */
 
 .imageUploadBox {
     border: 2px dashed #e5e7eb;
@@ -96,10 +119,11 @@
     overflow: hidden;
     min-height: 90px;
     transition: border-color 0.2s;
+    box-sizing: border-box;
 }
 
 .imageUploadBox:hover {
-    border-color: #8b0000;
+    border-color: #94132f;
 }
 
 .imagePreviewContainer {
@@ -142,8 +166,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #8b0000;
+    color: #94132f;
     margin-bottom: 2px;
+    flex-shrink: 0;
 }
 
 .uploadTitle {
@@ -155,50 +180,68 @@
 .uploadSubtitle {
     font-size: 11px;
     color: #9ca3af;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
 }
 
+
+/* Розташування полів форми */
+
 .row {
-    display: flex;
-    column-gap: 16px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
     row-gap: 12px;
-    align-items: flex-start;
+    align-items: start;
+    min-width: 0;
 }
 
 .field {
-    flex: 1;
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
     position: relative;
-    min-height: 78px;
+    min-height: 0;
 }
 
 .field label {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
-    color: #374151;
+    color: #212529;
     text-align: left;
+    line-height: 1.4;
+    min-height: 0;
+    overflow-wrap: break-word;
+    margin: 0;
 }
 
 .field label span {
     color: #dc2626;
 }
 
+
+/* Поля введення */
+
+.field input,
 .field select {
-    padding: 10px 12px;
-    background-color: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 10px;
-    /* Робимо кути плавнішими, як на другому скріншоті */
-    font-size: 14px;
-    color: #111827;
-    outline: none;
     width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px 14px;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #212529;
+    outline: none;
     box-sizing: border-box;
+    font-family: inherit;
+    line-height: 1.4;
+}
+
+.field select {
     appearance: none;
-    /* Прибираємо стандартну системну стрілочку браузера */
-    /* Додаємо свою гарну стрілочку по центру праворуч */
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 12px center;
@@ -207,29 +250,18 @@
     transition: all 0.2s ease;
 }
 
-.field input {
-    padding: 10px 12px;
-    background-color: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    font-size: 14px;
-    color: #111827;
-    outline: none;
-    width: 100%;
-    box-sizing: border-box;
-    /* Жодних фонових зображень чи стрілочок тут немає! */
-}
-
 .field input::placeholder {
-    color: #9ca3af;
+    color: #a09a9a;
 }
 
 .field input:focus,
 .field select:focus {
-    border-color: #8b0000;
-    box-shadow: 0 0 0 3px rgba(139, 0, 0, 0.08);
-    /* М'яка бордова обводка при фокусі */
+    border-color: #94132f;
+    box-shadow: 0 0 0 3px rgba(148, 19, 47, 0.1);
 }
+
+
+/* Помилки валідації */
 
 .inputError {
     border-color: #dc2626 !important;
@@ -237,103 +269,102 @@
 }
 
 .errorText {
-    font-size: 11px;
+    font-size: 12px;
     color: #dc2626;
-    line-height: 1.3;
+    line-height: 1.4;
     text-align: left;
     white-space: normal;
+    overflow-wrap: anywhere;
+    max-width: 100%;
 }
 
 .errorTextLong {
     white-space: normal;
+    overflow-wrap: anywhere;
 }
+
+
+/* Нижня частина форми */
 
 .footer {
     display: flex;
     justify-content: center;
+    align-items: stretch;
     gap: 12px;
-    padding: 16px 24px 0;
-    margin: 8px -24px 0;
+    padding: 16px 28px 0;
+    margin: 0 -28px 0;
     border-top: 1px solid #e5e7eb;
 }
 
 .cancelBtn {
-    background-color: #f3f4f6;
+    background-color: #f1f3f5;
     border: none;
-    padding: 10px 24px;
-    border-radius: 8px;
+    padding: 12px 14px;
+    border-radius: 10px;
     font-size: 14px;
     font-weight: 600;
-    color: #374151;
+    color: #495057;
     cursor: pointer;
+    min-height: 44px;
+    flex: 1;
+    min-width: 0;
+    font-family: inherit;
+    line-height: 1.3;
 }
 
 .saveBtn {
-    background-color: #8b0000;
+    background-color: #94132f;
     border: none;
-    padding: 10px 24px;
-    border-radius: 8px;
+    padding: 12px 14px;
+    border-radius: 10px;
     font-size: 14px;
     font-weight: 600;
     color: #ffffff;
     cursor: pointer;
+    min-height: 44px;
+    flex: 1;
+    min-width: 0;
+    font-family: inherit;
+    line-height: 1.3;
+    box-shadow: 0 2px 8px rgba(148, 19, 47, .25);
 }
 
-@media (max-width: 600px) {
-    .modal {
-        width: 100%;
-        max-width: 100%;
-        margin: 0;
-        max-height: 90vh;
-    }
-    .form {
-        padding: 14px 16px;
-    }
-    .row {
-        flex-direction: row;
-        gap: 12px;
-    }
-    .field {
-        flex: 1 1 0;
-        min-width: 0;
-    }
-    .footer {
-        gap: 10px;
-    }
-    .cancelBtn,
-    .saveBtn {
-        padding: 10px 12px;
-    }
+.saveBtn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
 }
 
-@media (max-width: 600px) {
-    .footer {
-        margin-left: -16px;
-        margin-right: -16px;
-        padding-left: 16px;
-        padding-right: 16px;
-    }
-}
+
+/* Випадаючий список типів пального */
 
 .customSelectBtn {
     width: 100%;
-    height: 42px;
-    padding: 10px 12px;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
     font-size: 14px;
-    color: #111827;
+    color: #212529;
     background-color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     cursor: pointer;
     box-sizing: border-box;
     position: relative;
+    font-family: inherit;
+    line-height: 1.4;
 }
 
 .customSelectBtn:hover {
-    border-color: #8b0000;
+    border-color: #94132f;
+}
+
+.customSelectBtn>span:first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .selectArrow {
@@ -342,6 +373,8 @@
     display: inline-block;
     padding: 3px;
     transform: rotate(45deg);
+    flex-shrink: 0;
+    margin-right: 2px;
 }
 
 .dropdownMenu {
@@ -354,7 +387,6 @@
     border-radius: 10px;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
     z-index: 50;
-    /* Обмежуємо висоту рівно під 3 пункти, щоб решта йшла в скрол */
     max-height: 135px;
     overflow-y: auto;
     padding: 4px;
@@ -383,12 +415,12 @@
 
 .dropdownItemActive {
     background-color: #fdf2f4;
-    color: #8b1a2b;
+    color: #94132f;
     font-weight: 600;
 }
 
 .checkIcon {
-    color: #8b1a2b;
+    color: #94132f;
     font-weight: 700;
 }
 
@@ -404,6 +436,8 @@
     background-color: #fff1f2;
     border: 1px solid #fecdd3;
     border-radius: 12px;
+    min-width: 0;
+    box-sizing: border-box;
 }
 
 .saveErrorIcon {
@@ -423,6 +457,7 @@
     font-size: 14px;
     font-weight: 600;
     color: #991b1b;
+    overflow-wrap: anywhere;
 }
 
 .saveErrorDescription {
@@ -430,4 +465,188 @@
     line-height: 1.5;
     color: #b91c1c;
     overflow-wrap: anywhere;
+}
+
+
+/* ========================================
+   АДАПТИВНІСТЬ ДЛЯ МОБІЛЬНИХ ПРИСТРОЇВ
+   ======================================== */
+
+@media (max-width: 600px) {
+    .overlay {
+        padding: 12px;
+    }
+    .modal {
+        width: 100%;
+        max-width: 100%;
+        max-height: calc(100vh - 24px);
+        max-height: calc(100dvh - 24px);
+        border-radius: 14px;
+        margin: 0;
+    }
+    .header {
+        padding: 16px;
+    }
+    .title {
+        font-size: 17px;
+    }
+    .closeBtn {
+        min-width: 36px;
+        min-height: 36px;
+    }
+    .form {
+        padding: 16px;
+        gap: 16px;
+    }
+    .row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+    .field {
+        width: 100%;
+        min-width: 0;
+        min-height: 0;
+        gap: 6px;
+    }
+    .field label {
+        min-height: 0;
+        font-size: 13px;
+    }
+    .field input,
+    .field select,
+    .customSelectBtn {
+        min-height: 44px;
+        font-size: 16px;
+    }
+    .imageUploadBox {
+        padding: 12px;
+    }
+    .imagePreviewContainer {
+        height: 140px;
+    }
+    .errorText {
+        font-size: 12px;
+        line-height: 1.4;
+    }
+    .footer {
+        margin: 4px -16px 0;
+        padding: 16px 16px 0;
+        gap: 10px;
+    }
+    .cancelBtn,
+    .saveBtn {
+        flex: 1;
+        min-width: 0;
+        min-height: 44px;
+        padding: 10px 12px;
+        white-space: normal;
+        line-height: 1.4;
+    }
+    .saveErrorBox {
+        margin-top: 0;
+        padding: 12px;
+        gap: 8px;
+    }
+}
+
+
+/* Дуже вузькі екрани */
+
+@media (max-width: 360px) {
+    .overlay {
+        padding: 8px;
+    }
+    .modal {
+        max-height: calc(100vh - 16px);
+        max-height: calc(100dvh - 16px);
+    }
+    .header {
+        padding: 14px;
+    }
+    .form {
+        padding: 14px;
+    }
+    .footer {
+        margin-left: -14px;
+        margin-right: -14px;
+        padding-left: 14px;
+        padding-right: 14px;
+        flex-direction: column;
+    }
+    .cancelBtn,
+    .saveBtn {
+        width: 100%;
+    }
+}
+
+
+/* Узгоджені стани кнопок */
+
+.cancelBtn:hover {
+    background-color: #e9ecef;
+}
+
+.saveBtn:not(:disabled):hover {
+    background-color: #7c1028;
+}
+
+.field:has(.dropdownMenu) {
+    z-index: 70;
+}
+
+
+/* Компактні відступи: використовуємо наявний проміжок для помилки. */
+
+.form {
+    gap: 0;
+}
+
+.imageUploadBox {
+    margin-bottom: 16px;
+}
+
+.row {
+    row-gap: 0;
+}
+
+.field {
+    gap: 6px;
+    margin-bottom: 20px;
+}
+
+.field:has(.errorText) {
+    margin-bottom: 0;
+}
+
+.errorText {
+    line-height: 14px;
+}
+
+@media (max-width: 600px) {
+    .form {
+        gap: 0;
+    }
+    .row {
+        row-gap: 0;
+    }
+    .imageUploadBox {
+        margin-bottom: 12px;
+    }
+    .field {
+        margin-bottom: 20px;
+    }
+    .field:has(.errorText) {
+        margin-bottom: 0;
+    }
+}
+
+
+/* Наближаємо повідомлення до відповідного інпуту. */
+
+.field .errorText {
+    margin-top: -3px;
+}
+
+.field:has(.errorText) {
+    margin-bottom: 3px;
 }

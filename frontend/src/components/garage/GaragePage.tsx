@@ -241,9 +241,12 @@ export const GaragePage: React.FC<GaragePageProps> = ({
     monthlyRefuels.length > 0 ||
     monthlyServiceLogs.length > 0;
 
-  // Сортування заправок від найновішої до найстарішої
+  // Сортування заправок за датою та пробігом
   const sortedRefuels = [...carRefuels].sort((a, b) => {
-    return b.date.localeCompare(a.date);
+    return (
+      b.date.localeCompare(a.date) ||
+      Number(b.mileage) - Number(a.mileage)
+    );
   });
 
   const lastRefuel = sortedRefuels.length > 0 ? sortedRefuels[0] : null;
