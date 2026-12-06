@@ -1,11 +1,12 @@
 
 import { useEffect, useRef, useState } from 'react';
-import { CalendarDays, ChevronDown, Check } from 'lucide-react';
+import { CalendarDays, ChevronDown, Check, Download } from 'lucide-react';
 
 import { ReportsStats } from './ReportsStats';
 import { ExpensesChart } from './ExpensesChart';
 import type { ExpenseChartPoint } from './ExpensesChart';
 
+import { downloadVehicleReport } from '../../services/reportService';
 import { analyticsService } from '../../services/analyticsService';
 import { fuelService } from '../../services/fuelService';
 import { serviceService } from '../../services/serviceService';
@@ -274,6 +275,8 @@ export const ReportsPage = ({
         'car' | 'period' | 'month' | null
     >(null);
 
+    const [isDownloadingReport, setIsDownloadingReport] = useState(false);
+
     const [reportState, setReportState] =
         useState<ReportState | null>(null);
 
@@ -533,6 +536,21 @@ export const ReportsPage = ({
         setOpenDropdown(null);
     };
 
+    // Завантаження PDF для вибраного автомобіля та періоду
+    const handleDownloadReport = async () => {
+        if (!vehicleId || isDownloadingReport) return;
+
+        setIsDownloadingReport(true);
+        try {
+            await downloadVehicleReport(vehicleId, getPeriodParams(selectedPeriod));
+        } catch (error) {
+            console.error('Помилка завантаження PDF:', error);
+            window.alert('Не вдалося завантажити PDF-звіт. Спробуйте ще раз.');
+        } finally {
+            setIsDownloadingReport(false);
+        }
+    };
+
     return (
         <div className={styles.container}>
             {/* Заголовок сторінки */}
@@ -608,163 +626,176 @@ export const ReportsPage = ({
                     )}
                 </div>
 
-                {/* Вибір періоду */}
-                <div
-                    ref={periodDropdownRef}
-                    className={styles.periodWrapper}
-                >
-                    <button
-                        type="button"
-                        className={styles.periodBtn}
-                        disabled={!selectedCar}
-                        aria-expanded={
-                            openDropdown === 'period' ||
-                            openDropdown === 'month'
-                        }
-                        onClick={() =>
-                            setOpenDropdown(
-                                openDropdown === 'period' ||
-                                openDropdown === 'month'
-                                    ? null
-                                    : 'period'
-                            )
-                        }
+                <div className={styles.actionsGroup}>
+                    {/* Вибір періоду */}
+                    <div
+                        ref={periodDropdownRef}
+                        className={styles.periodWrapper}
                     >
-                        <CalendarDays size={17} />
-
-                        <span>{periodLabel}</span>
-
-                        <ChevronDown
-                            size={16}
-                            className={
+                        <button
+                            type="button"
+                            className={styles.periodBtn}
+                            disabled={!selectedCar}
+                            aria-expanded={
                                 openDropdown === 'period' ||
                                 openDropdown === 'month'
-                                    ? styles.rotatedChevron
-                                    : undefined
                             }
-                        />
-                    </button>
+                            onClick={() =>
+                                setOpenDropdown(
+                                    openDropdown === 'period' ||
+                                    openDropdown === 'month'
+                                        ? null
+                                        : 'period'
+                                )
+                            }
+                        >
+                            <CalendarDays size={17} />
 
-                    {openDropdown === 'period' && (
-                        <div className={styles.dropdownMenu}>
-                            <button
-                                type="button"
-                                className={`${styles.dropdownItem} ${
-                                    !selectedPeriod
-                                        ? styles.activeItem
-                                        : ''
-                                }`}
-                                onClick={handleAllTimeSelect}
-                            >
-                                <span>За весь час</span>
+                            <span>{periodLabel}</span>
 
-                                {!selectedPeriod && <Check size={16} />}
-                            </button>
+                            <ChevronDown
+                                size={16}
+                                className={
+                                    openDropdown === 'period' ||
+                                    openDropdown === 'month'
+                                        ? styles.rotatedChevron
+                                        : undefined
+                                }
+                            />
+                        </button>
 
-                            <button
-                                type="button"
-                                className={`${styles.dropdownItem} ${
-                                    selectedPeriod
-                                        ? styles.activeItem
-                                        : ''
-                                }`}
-                                onClick={() => {
-                                    setPickerYear(
-                                        selectedPeriod?.year ?? currentYear
-                                    );
-
-                                    setOpenDropdown('month');
-                                }}
-                            >
-                                <span>Вибрати місяць</span>
-
-                                {selectedPeriod && <Check size={16} />}
-                            </button>
-                        </div>
-                    )}
-
-                    {/* Календар вибору місяця */}
-                    {openDropdown === 'month' && (
-                        <div className={styles.monthPicker}>
-                            <div className={styles.monthPickerHeader}>
-                                <span>Виберіть місяць</span>
-
-                                <div
-                                    ref={yearDropdownRef}
-                                    className={styles.yearWrapper}
+                        {openDropdown === 'period' && (
+                            <div className={styles.dropdownMenu}>
+                                <button
+                                    type="button"
+                                    className={`${styles.dropdownItem} ${
+                                        !selectedPeriod
+                                            ? styles.activeItem
+                                            : ''
+                                    }`}
+                                    onClick={handleAllTimeSelect}
                                 >
-                                    <button
-                                        type="button"
-                                        className={styles.yearSelect}
-                                        aria-label="Вибрати рік"
-                                        aria-expanded={isYearDropdownOpen}
-                                        onClick={() =>
-                                            setIsYearDropdownOpen(
-                                                (previous) => !previous
-                                            )
-                                        }
+                                    <span>За весь час</span>
+
+                                    {!selectedPeriod && <Check size={16} />}
+                                </button>
+
+                                <button
+                                    type="button"
+                                    className={`${styles.dropdownItem} ${
+                                        selectedPeriod
+                                            ? styles.activeItem
+                                            : ''
+                                    }`}
+                                    onClick={() => {
+                                        setPickerYear(
+                                            selectedPeriod?.year ?? currentYear
+                                        );
+
+                                        setOpenDropdown('month');
+                                    }}
+                                >
+                                    <span>Вибрати місяць</span>
+
+                                    {selectedPeriod && <Check size={16} />}
+                                </button>
+                            </div>
+                        )}
+
+                        {/* Календар вибору місяця */}
+                        {openDropdown === 'month' && (
+                            <div className={styles.monthPicker}>
+                                <div className={styles.monthPickerHeader}>
+                                    <span>Виберіть місяць</span>
+
+                                    <div
+                                        ref={yearDropdownRef}
+                                        className={styles.yearWrapper}
                                     >
-                                        <span>{pickerYear}</span>
-
-                                        <ChevronDown
-                                            size={14}
-                                            className={
-                                                isYearDropdownOpen
-                                                    ? styles.rotatedChevron
-                                                    : undefined
+                                        <button
+                                            type="button"
+                                            className={styles.yearSelect}
+                                            aria-label="Вибрати рік"
+                                            aria-expanded={isYearDropdownOpen}
+                                            onClick={() =>
+                                                setIsYearDropdownOpen(
+                                                    (previous) => !previous
+                                                )
                                             }
-                                        />
-                                    </button>
+                                        >
+                                            <span>{pickerYear}</span>
 
-                                    {isYearDropdownOpen && (
-                                        <div className={styles.yearDropdown}>
-                                            {yearsList.map((year) => (
-                                                <button
-                                                    type="button"
-                                                    key={year}
-                                                    className={`${styles.yearOption} ${
-                                                        pickerYear === year
-                                                            ? styles.activeYear
-                                                            : ''
-                                                    }`}
-                                                    onClick={() => {
-                                                        setPickerYear(year);
-                                                        setIsYearDropdownOpen(false);
-                                                    }}
-                                                >
-                                                    <span>{year}</span>
+                                            <ChevronDown
+                                                size={14}
+                                                className={
+                                                    isYearDropdownOpen
+                                                        ? styles.rotatedChevron
+                                                        : undefined
+                                                }
+                                            />
+                                        </button>
 
-                                                    {pickerYear === year && (
-                                                        <Check size={14} />
-                                                    )}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    )}
+                                        {isYearDropdownOpen && (
+                                            <div className={styles.yearDropdown}>
+                                                {yearsList.map((year) => (
+                                                    <button
+                                                        type="button"
+                                                        key={year}
+                                                        className={`${styles.yearOption} ${
+                                                            pickerYear === year
+                                                                ? styles.activeYear
+                                                                : ''
+                                                        }`}
+                                                        onClick={() => {
+                                                            setPickerYear(year);
+                                                            setIsYearDropdownOpen(false);
+                                                        }}
+                                                    >
+                                                        <span>{year}</span>
+
+                                                        {pickerYear === year && (
+                                                            <Check size={14} />
+                                                        )}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+
+                                <div className={styles.monthGrid}>
+                                    {monthNames.map((month, index) => (
+                                        <button
+                                            type="button"
+                                            key={month}
+                                            className={`${styles.monthBtn} ${
+                                                selectedPeriod?.month === index &&
+                                                selectedPeriod?.year === pickerYear
+                                                    ? styles.activeMonth
+                                                    : ''
+                                            }`}
+                                            onClick={() =>
+                                                handleMonthSelect(index)
+                                            }
+                                        >
+                                            {month}
+                                        </button>
+                                    ))}
                                 </div>
                             </div>
-
-                            <div className={styles.monthGrid}>
-                                {monthNames.map((month, index) => (
-                                    <button
-                                        type="button"
-                                        key={month}
-                                        className={`${styles.monthBtn} ${
-                                            selectedPeriod?.month === index &&
-                                            selectedPeriod?.year === pickerYear
-                                                ? styles.activeMonth
-                                                : ''
-                                        }`}
-                                        onClick={() =>
-                                            handleMonthSelect(index)
-                                        }
-                                    >
-                                        {month}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    )}
+                        )}
+                    </div>
+                    <button
+                        type="button"
+                        className={styles.actionButton}
+                        disabled={!vehicleId || isDownloadingReport}
+                        onClick={handleDownloadReport}
+                        aria-busy={isDownloadingReport}
+                        title={`Завантажити PDF-звіт: ${periodLabel}`}
+                    >
+                        <Download size={16} />
+                        {isDownloadingReport ? 'Завантаження...' : 'PDF-звіт'}
+                    </button>
                 </div>
             </div>
 
