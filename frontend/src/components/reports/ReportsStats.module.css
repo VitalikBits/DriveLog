@@ -1,0 +1,168 @@
+/* Сітка статистичних карток */
+
+.statsGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
+}
+
+
+/* Статистична картка */
+
+.statCard {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    min-width: 0;
+    min-height: 92px;
+    padding: 14px 20px;
+    box-sizing: border-box;
+    background-color: #ffffff;
+    border: 1px solid #edf0f3;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    text-align: left;
+}
+
+
+/* Круглий контейнер іконки */
+
+.iconWrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: #fce7e9;
+    color: #94132f;
+}
+
+
+/* Текстова частина картки */
+
+.statContent {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+}
+
+
+/* Назва показника */
+
+.statLabel {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: #6b7280;
+    text-align: left;
+}
+
+
+/* Основне значення */
+
+.statValue {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #111827;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+
+
+/* Додаткова інформація */
+
+.statSubtitle {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: #6b7280;
+    text-align: left;
+}
+
+
+/* Адаптація для невисоких екранів */
+
+@media (min-width: 769px) and (max-height: 800px) {
+    .statsGrid {
+        gap: 12px;
+    }
+    .statCard {
+        min-height: 82px;
+        padding: 10px 18px;
+    }
+    .statContent {
+        gap: 3px;
+    }
+    .iconWrapper {
+        width: 40px;
+        height: 40px;
+    }
+    .statValue {
+        font-size: 21px;
+    }
+}
+
+
+/* Адаптація для планшетів */
+
+@media (max-width: 1024px) {
+    .statsGrid {
+        gap: 12px;
+    }
+    .statCard {
+        padding: 12px 16px;
+        gap: 12px;
+    }
+    .statValue {
+        font-size: 20px;
+    }
+}
+
+
+/* Адаптація для мобільних пристроїв */
+
+@media (max-width: 768px) {
+    .statsGrid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+    .statCard {
+        min-height: 88px;
+    }
+}
+
+
+/* Адаптація для маленьких екранів */
+
+@media (max-width: 480px) {
+    .statCard {
+        padding: 14px;
+    }
+    .iconWrapper {
+        width: 40px;
+        height: 40px;
+    }
+    .statValue {
+        font-size: 19px;
+    }
+    .statLabel {
+        font-size: 12px;
+    }
+    .statSubtitle {
+        font-size: 11px;
+    }
+}
