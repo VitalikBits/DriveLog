@@ -52,15 +52,18 @@ export default function RegisterForm({ onSwitchToLogin, onRegisterSuccess }: Reg
       }
     }
 
-    if (!password.trim()) {
+    if (!password.length) {
       setPasswordError('Будь ласка, введіть пароль');
       isValid = false;
     } else if (password.length < 8) {
       setPasswordError('Пароль має містити щонайменше 8 символів');
       isValid = false;
+    } else if (password.length > 128) {
+      setPasswordError('Пароль має містити не більше 128 символів');
+      isValid = false;
     }
 
-    if (!confirmPassword.trim()) {
+    if (!confirmPassword.length) {
       setConfirmPasswordError('Будь ласка, підтвердіть пароль');
       isValid = false;
     } else if (password !== confirmPassword) {

@@ -37,7 +37,7 @@ export function protectCookieMutation(req, res, next) {
 
   const fetchSite = req.get('sec-fetch-site');
 
-  if (fetchSite === 'cross-site') {
+  if (fetchSite === 'cross-site' && origin !== env.FRONTEND_ORIGIN) {
     return res.status(403).json({
       error: {
         code: 'FORBIDDEN',
