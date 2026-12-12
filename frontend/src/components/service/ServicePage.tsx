@@ -16,6 +16,8 @@ import { MaintenanceIndicator } from './MaintenanceIndicator';
 import { AddServiceModal } from './AddServiceModal';
 import { ServiceDetailsModal } from './ServiceDetailsModal';
 import { serviceService } from '../../services/serviceService';
+import { downloadVehicleReport } from '../../services/reportService';
+import type { ReportParams } from '../../services/reportService';
 import type { Vehicle } from '../../types/vehicle.types';
 import type {
     ServiceLog,
@@ -76,6 +78,7 @@ export const ServicePage = ({
 
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
+    const [isDownloadingReport, setIsDownloadingReport] = useState(false);
 
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedPeriod, setSelectedPeriod] =
@@ -255,6 +258,40 @@ export const ServicePage = ({
         !isDataLoading &&
         !currentError;
 
+    // Завантаження PDF за вибраний період
+    const handleDownloadReport = async () => {
+        if (!vehicleId || isDownloadingReport) return;
+
+        setIsDownloadingReport(true);
+
+        try {
+            const params: ReportParams = {};
+
+            if (selectedPeriod !== 'За весь час') {
+                const [monthName, yearText] = selectedPeriod.split(' ');
+                const monthIndex = monthNames.indexOf(monthName);
+                const year = Number(yearText);
+
+                if (monthIndex < 0 || !Number.isInteger(year)) {
+                    throw new Error('Некоректний звітний період');
+                }
+
+                const month = String(monthIndex + 1).padStart(2, '0');
+                const lastDay = new Date(year, monthIndex + 1, 0).getDate();
+
+                params.from = `${year}-${month}-01`;
+                params.to = `${year}-${month}-${lastDay}`;
+            }
+
+            await downloadVehicleReport(vehicleId, params);
+        } catch (error) {
+            console.error('Помилка завантаження PDF:', error);
+            window.alert('Не вдалося завантажити PDF-звіт. Спробуйте ще раз.');
+        } finally {
+            setIsDownloadingReport(false);
+        }
+    };
+
     // Додавання нового запису обслуговування
     const handleAddService = async (
         targetVehicleId: string,
@@ -378,11 +415,13 @@ export const ServicePage = ({
                     <button
                         type="button"
                         className={styles.actionButton}
-                        disabled
-                        title="Експорт PDF буде доступний після реалізації"
+                        disabled={!selectedCar || isDownloadingReport}
+                        onClick={handleDownloadReport}
+                        aria-busy={isDownloadingReport}
+                        title={`Завантажити PDF-звіт: ${selectedPeriod}`}
                     >
                         <Download size={16} />
-                        Сервісна книжка
+                        {isDownloadingReport ? 'Завантаження...' : 'PDF-звіт'}
                     </button>
 
                     <button
