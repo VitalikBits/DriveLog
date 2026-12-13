@@ -1,0 +1,84 @@
+/* Основний контейнер карти */
+
+.mapWrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 400px;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid #e5e7eb;
+    background-color: #f3f4f6;
+    isolation: isolate;
+}
+
+
+/* Інтерактивна карта */
+
+.map {
+    width: 100%;
+    height: 100%;
+    min-height: 400px;
+    z-index: 0;
+}
+
+
+/* Кнопки масштабування */
+
+.mapWrapper :global(.leaflet-control-zoom) {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.mapWrapper :global(.leaflet-control-zoom a) {
+    width: 36px;
+    height: 36px;
+    line-height: 36px;
+    color: #374151;
+    background-color: #ffffff;
+    transition: background-color 0.2s ease;
+}
+
+.mapWrapper :global(.leaflet-control-zoom a:hover) {
+    background-color: #f3f4f6;
+    color: #94132f;
+}
+
+
+/* Підказки над маркерами */
+
+.mapWrapper :global(.leaflet-tooltip) {
+    padding: 8px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    color: #1f2937;
+    background-color: #ffffff;
+    font-size: 12px;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+
+/* Атрибуція картографічних даних */
+
+.mapWrapper :global(.leaflet-control-attribution) {
+    padding: 2px 6px;
+    background-color: rgba(255, 255, 255, 0.9);
+    font-size: 10px;
+}
+
+
+/* Адаптація для мобільних пристроїв */
+
+@media (max-width: 768px) {
+    .mapWrapper,
+    .map {
+        min-height: 350px;
+    }
+    .mapWrapper {
+        border-radius: 12px;
+    }
+}

@@ -1,0 +1,205 @@
+/* Основний контейнер картки */
+
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background-color: #ffffff;
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+
+/* Наведення на картку */
+
+.card:hover {
+    border-color: #d1d5db;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+
+/* Вибрана картка */
+
+.card.selected {
+    border-color: #94132f;
+    background-color: #fff5f7;
+}
+
+.card.selected:hover {
+    border-color: #94132f;
+}
+
+
+/* Основна інформація */
+
+.main {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+
+/* Іконка категорії */
+
+.categoryIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+}
+
+
+/* Інформація про об'єкт */
+
+.content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    gap: 4px;
+}
+
+
+/* Назва об'єкта */
+
+.name {
+    margin: 0;
+    color: #1f2937;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+
+/* Назва категорії */
+
+.category {
+    color: #6b7280;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+
+/* Адреса об'єкта */
+
+.address {
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    margin-top: 4px;
+    color: #6b7280;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.address svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: #9ca3af;
+}
+
+.address span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+
+/* Нижня частина картки */
+
+.footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+
+/* Відстань до об'єкта */
+
+.distance {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #94132f;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* Кнопка детальної інформації */
+
+.details {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px 0 4px 4px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: #94132f;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.details:hover {
+    color: #7c1028;
+    text-decoration: underline;
+}
+
+.details svg {
+    transition: transform 0.2s ease;
+}
+
+.details:hover svg {
+    transform: translateX(2px);
+}
+
+
+/* Клавіатурна навігація */
+
+.main:focus-visible,
+.details:focus-visible {
+    outline: 2px solid #94132f;
+    outline-offset: 4px;
+}
+
+
+/* Адаптація для мобільних пристроїв */
+
+@media (max-width: 768px) {
+    .card {
+        padding: 14px;
+        gap: 12px;
+    }
+    .categoryIcon {
+        width: 40px;
+        height: 40px;
+    }
+    .name {
+        font-size: 14px;
+    }
+    .main {
+        gap: 10px;
+    }
+}

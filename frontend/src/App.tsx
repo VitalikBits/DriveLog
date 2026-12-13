@@ -4,6 +4,7 @@ import RegisterForm from './components/auth/RegisterForm';
 import { GaragePage } from './components/garage/GaragePage';
 import { FuelPage } from './components/fuel/FuelPage';
 import { ServicePage } from './components/service/ServicePage';
+import MapsPage from './components/maps/MapsPage';
 import { Sidebar } from './components/layout/Sidebar';
 import { ReportsPage } from './components/reports/ReportsPage';
 import './App.css';
@@ -15,7 +16,12 @@ export default function App() {
   const [isLogin, setIsLogin] = useState(true);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
-  type Tab = 'garage' | 'fuel' | 'service' | 'reports';
+  type Tab =
+    | 'garage'
+    | 'fuel'
+    | 'service'
+    | 'reports'
+    | 'maps';
 
   const [activeTab, setActiveTab] = useState<Tab>(() => {
     const savedTab = sessionStorage.getItem('activeTab');
@@ -24,7 +30,8 @@ export default function App() {
       savedTab === 'garage' ||
       savedTab === 'fuel' ||
       savedTab === 'service' ||
-      savedTab === 'reports'
+      savedTab === 'reports' ||
+      savedTab === 'maps'
     ) {
       return savedTab;
     }
@@ -382,6 +389,13 @@ export default function App() {
             cars={cars}
             selectedCarId={selectedCarId}
             setSelectedCarId={setSelectedCarId}
+          />
+        )}
+
+        {activeTab === 'maps' && (
+          <MapsPage
+            key={selectedCar?.fuel_type ?? 'no-car'}
+            fuelType={selectedCar?.fuel_type}
           />
         )}
       </div>

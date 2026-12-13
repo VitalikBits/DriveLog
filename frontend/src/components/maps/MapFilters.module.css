@@ -1,0 +1,277 @@
+/* Загальна панель фільтрації */
+
+.filters {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    width: 100%;
+}
+
+
+/* Група категорій */
+
+.categories {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+}
+
+
+/* Кнопка категорії */
+
+.filterButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background-color: #f3f4f6;
+    color: #4b5563;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.filterButton svg {
+    flex-shrink: 0;
+}
+
+
+/* Наведення на категорію */
+
+.filterButton:hover {
+    background-color: #fce7eb;
+    color: #94132f;
+}
+
+
+/* Активна категорія */
+
+.filterButton.active {
+    background-color: #94132f;
+    border-color: #94132f;
+    color: #ffffff;
+}
+
+.filterButton.active:hover {
+    background-color: #7c1028;
+    border-color: #7c1028;
+}
+
+
+/* Контейнер вибору радіуса */
+
+.radiusWrapper {
+    position: relative;
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+
+/* Кнопка вибору радіуса */
+
+.radiusButton {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 150px;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #374151;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.radiusButton:hover {
+    border-color: #94132f;
+}
+
+
+/* Відкрита кнопка радіуса */
+
+.radiusButtonOpen {
+    border-color: #94132f;
+    box-shadow: 0 0 0 3px rgba(148, 19, 47, 0.06);
+}
+
+
+/* Стрілка випадаючого списку */
+
+.radiusChevron {
+    flex-shrink: 0;
+    color: #6b7280;
+    transition: transform 0.2s ease;
+}
+
+.chevronOpen {
+    transform: rotate(180deg);
+    color: #94132f;
+}
+
+
+/* Випадаючий список радіуса */
+
+.radiusDropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    width: 100%;
+    min-width: 150px;
+    padding: 5px;
+    box-sizing: border-box;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background-color: #ffffff;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.04);
+    animation: radiusDropdownAppear 0.15s ease-out;
+}
+
+
+/* Варіант радіуса */
+
+.radiusOption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-height: 36px;
+    padding: 8px 10px;
+    box-sizing: border-box;
+    border: none;
+    border-radius: 6px;
+    background-color: transparent;
+    color: #374151;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.radiusOption svg {
+    flex-shrink: 0;
+}
+
+
+/* Наведення на варіант */
+
+.radiusOption:hover {
+    background-color: #f9f0f2;
+    color: #94132f;
+}
+
+
+/* Обраний радіус */
+
+.radiusOptionActive,
+.radiusOptionActive:hover {
+    background-color: #fce7eb;
+    color: #94132f;
+    font-weight: 600;
+}
+
+
+/* Анімація відкриття списку */
+
+@keyframes radiusDropdownAppear {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* Клавіатурна навігація */
+
+.filterButton:focus-visible,
+.radiusButton:focus-visible {
+    outline: 2px solid #94132f;
+    outline-offset: 3px;
+}
+
+.radiusOption:focus-visible {
+    outline: 2px solid #94132f;
+    outline-offset: -2px;
+}
+
+
+/* Врахування налаштувань анімації користувача */
+
+@media (prefers-reduced-motion: reduce) {
+    .radiusDropdown {
+        animation: none;
+    }
+    .radiusChevron,
+    .radiusButton,
+    .radiusOption {
+        transition: none;
+    }
+}
+
+
+/* Адаптація для планшетів */
+
+@media (max-width: 1024px) {
+    .filters {
+        gap: 10px;
+    }
+    .filterButton {
+        padding: 0 10px;
+    }
+}
+
+
+/* Адаптація для мобільних пристроїв */
+
+@media (max-width: 768px) {
+    .filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .categories {
+        gap: 6px;
+    }
+    .filterButton {
+        padding: 0 10px;
+        font-size: 12px;
+    }
+    .radiusWrapper {
+        margin-left: 0;
+    }
+    .radiusWrapper,
+    .radiusButton,
+    .radiusDropdown {
+        width: 100%;
+    }
+}
