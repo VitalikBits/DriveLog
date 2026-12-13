@@ -24,11 +24,22 @@ export function formatPdfMoney(value) {
   return `${grouped} грн`;
 }
 
-/** Percentages: remove trailing .0, and display exactly 0% for zero. */
+/** Two decimal places for analytics page ONLY; summary/service cards use formatPdfMoney. */
+function formatAnalyticsMoney(value) {
+  if (value == null || value === '—') return '—';
+  const raw = typeof value === 'string' ? value.trim() : formatMoney(value);
+  const match = raw.replace(/[\u00a0\u202f ]/g, '').match(/^(-?\d+(?:[.,]\d+)?)\s*(?:грн)?$/u);
+  if (!match) return raw;
+  const amount = Number(match[1].replace(',', '.'));
+  if (!Number.isFinite(amount)) return raw;
+  const [whole, kopecks] = amount.toFixed(2).split('.');
+  return `${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')},${kopecks} грн`;
+}
+
+/** Percentages on analytics page: exactly one decimal place. */
 export function formatPdfPercent(value) {
   if (!Number.isFinite(value)) return '—';
-  if (value === 0) return '0%';
-  return `${(value * 100).toFixed(1).replace(/\.0$/, '').replace('.', ',')}%`;
+  return `${(value * 100).toFixed(1).replace('.', ',')}%`;
 }
 
 const MONTHS = ['Січ', 'Лют', 'Бер', 'Кві', 'Тра', 'Чер', 'Лип', 'Сер', 'Вер', 'Жов', 'Лис', 'Гру'];
@@ -195,17 +206,17 @@ export function createReportPdf(report, { fontPath = findReportFont() } = {}) {
   function progress(y,label,amount,color) {
     const share=total>0?amount/total:0;
     txt(label,LEFT+14,y,W/2,9);
-    txt(`${formatPdfMoney(amount)} · ${formatPdfPercent(share)}`,LEFT+275,y,W-289,9,C.dark,'bold',{align:'right'});
+    txt(`${formatAnalyticsMoney(amount)} · ${formatPdfPercent(share)}`,LEFT+275,y,W-289,9,C.dark,'bold',{align:'right'});
     shape(LEFT+14,y+20,W-28,7,'#D5D5D5',3);
     if(share>0) shape(LEFT+14,y+20,(W-28)*share,7,color,3);
   }
   progress(553,report.fuelLabel,report.totals.fuel,C.red);
   progress(598,'Сервіс',report.totals.service,C.pink);
   headingSmall('Додаткові показники',654);
-  statCard(LEFT,672,(W-12)/2,77,'Вартість 1 км',report.totals.costPerKm == null?'—':`${formatPdfMoney(report.totals.costPerKm)}/км`,14);
+  statCard(LEFT,672,(W-12)/2,77,'Вартість 1 км',report.totals.costPerKm == null?'—':`${formatAnalyticsMoney(report.totals.costPerKm)}/км`,14);
   statCard(LEFT+(W-12)/2+12,672,(W-12)/2,77,
     `Середня витрата ${report.car.fuelType==='ELECTRIC'?'енергії':'пального'}`,
-    report.consumption == null ? '—' : `${String(report.consumption).replace('.', ',')} ${report.energyUnit}`,14);
+    report.consumption == null ? '—' : `${Number(report.consumption).toFixed(1).replace('.', ',')} ${report.energyUnit}`,14);
 
   // 7.2+ — one service card per page, repeated for every record.
   function historyHead() {

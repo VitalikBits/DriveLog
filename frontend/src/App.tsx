@@ -6,6 +6,7 @@ import { FuelPage } from './components/fuel/FuelPage';
 import { ServicePage } from './components/service/ServicePage';
 import MapsPage from './components/maps/MapsPage';
 import { Sidebar } from './components/layout/Sidebar';
+import { ReportsPage } from './components/reports/ReportsPage';
 import './App.css';
 import { authService } from './services/authService';
 import { vehicleService } from './services/vehicleService';
@@ -384,9 +385,11 @@ export default function App() {
             />
         )}
         {activeTab === 'reports' && (
-          <div style={{ padding: '40px' }}>
-            <h2>Звіти</h2>
-          </div>
+          <ReportsPage
+            cars={cars}
+            selectedCarId={selectedCarId}
+            setSelectedCarId={setSelectedCarId}
+          />
         )}
 
         {activeTab === 'maps' && (
@@ -395,7 +398,7 @@ export default function App() {
             fuelType={selectedCar?.fuel_type}
           />
         )}
-      </div >
-    </div >
+      </div>
+    </div>
   );
 }

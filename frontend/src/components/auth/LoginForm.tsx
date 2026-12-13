@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import authService from '../../services/authService';
 
@@ -34,23 +35,22 @@ export default function LoginForm({ onSwitchToRegister, onLoginSuccess }: LoginF
     } else {
       const atIndex = email.indexOf('@');
       const domainPart = email.slice(atIndex + 1);
+
       if (!domainPart.includes('.')) {
         setEmailError('Електронна адреса має містити домен (наприклад, .com, .ua)');
         isValid = false;
       }
     }
 
-    if (!password.trim()) {
+    if (!password.length) {
       setPasswordError('Будь ласка, введіть пароль');
-      isValid = false;
-    } else if (password.length < 6) {
-      setPasswordError('Пароль має містити щонайменше 6 символів');
       isValid = false;
     }
 
     if (!isValid) return;
 
     setIsLoading(true);
+
     try {
       const result = await authService.login({ email, password });
 
@@ -136,7 +136,12 @@ export default function LoginForm({ onSwitchToRegister, onLoginSuccess }: LoginF
 
       <p className="switch-auth-text">
         Ще не маєте акаунту?{' '}
-        <button type="button" className="link-btn" onClick={onSwitchToRegister} disabled={isLoading}>
+        <button
+          type="button"
+          className="link-btn"
+          onClick={onSwitchToRegister}
+          disabled={isLoading}
+        >
           Зареєструватися
         </button>
       </p>

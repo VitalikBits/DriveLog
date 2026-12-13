@@ -1,0 +1,494 @@
+/* Основний контейнер сторінки */
+
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    height: 100%;
+    min-width: 0;
+    padding: 20px 28px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    scrollbar-width: none;
+    text-align: left;
+}
+
+.container::-webkit-scrollbar {
+    display: none;
+}
+
+.header {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.title {
+    margin: 0 0 6px;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #1a1515;
+    text-align: left;
+}
+
+.subtitle {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #8c8585;
+    text-align: left;
+}
+
+.controlBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.selectWrapper,
+.periodWrapper {
+    position: relative;
+    min-width: 0;
+}
+
+.selectWrapper {
+    max-width: 100%;
+}
+
+.carSelectBtn,
+.periodBtn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 40px;
+    padding: 0 14px;
+    box-sizing: border-box;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background-color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.carSelectBtn {
+    min-width: 220px;
+    max-width: 340px;
+}
+
+.periodBtn {
+    min-width: 170px;
+}
+
+.carSelectBtn span,
+.periodBtn span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+}
+
+.periodBtn span {
+    flex: 1;
+}
+
+.carSelectBtn svg,
+.periodBtn svg {
+    flex-shrink: 0;
+    color: #6b7280;
+    transition: transform 0.2s;
+}
+
+.carSelectBtn:hover:not(:disabled),
+.periodBtn:hover:not(:disabled) {
+    border-color: #c9a1aa;
+    background-color: #fdfafb;
+}
+
+.carSelectBtn:disabled,
+.periodBtn:disabled,
+.actionButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.rotatedChevron {
+    transform: rotate(180deg);
+}
+
+.dropdownMenu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 50;
+    width: 100%;
+    min-width: 180px;
+    max-height: 260px;
+    padding: 4px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.periodWrapper .dropdownMenu {
+    right: 0;
+    left: auto;
+}
+
+.dropdownItem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-height: 38px;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 8px;
+    background-color: transparent;
+    font-family: inherit;
+    font-size: 13px;
+    color: #374151;
+    text-align: left;
+    cursor: pointer;
+}
+
+.dropdownItem:hover {
+    background-color: #f9fafb;
+}
+
+.dropdownItem svg {
+    flex-shrink: 0;
+}
+
+.activeItem,
+.activeItem:hover {
+    background-color: #fdf2f4;
+    color: #8b1a2b;
+    font-weight: 600;
+}
+
+.monthPicker {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 50;
+    width: 300px;
+    padding: 16px;
+    box-sizing: border-box;
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+.monthPickerHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.monthPickerHeader span {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.yearWrapper {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.yearSelect {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 86px;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background-color: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.yearSelect:hover {
+    border-color: #c9a1aa;
+    background-color: #fdfafb;
+}
+
+.yearSelect svg {
+    flex-shrink: 0;
+    color: #6b7280;
+    transition: transform 0.2s;
+}
+
+.yearDropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 60;
+    min-width: 100%;
+    max-height: 180px;
+    padding: 4px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    scrollbar-width: none;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background-color: #ffffff;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+.yearDropdown::-webkit-scrollbar {
+    display: none;
+}
+
+.yearOption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: 34px;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 6px;
+    background-color: transparent;
+    font-family: inherit;
+    font-size: 13px;
+    color: #374151;
+    text-align: left;
+    cursor: pointer;
+}
+
+.yearOption:hover {
+    background-color: #f9fafb;
+}
+
+.yearOption svg {
+    flex-shrink: 0;
+}
+
+.yearOption:focus-visible {
+    outline: 2px solid #94132f;
+    outline-offset: -2px;
+}
+
+.activeYear,
+.activeYear:hover {
+    background-color: #fdf2f4;
+    color: #8b1a2b;
+    font-weight: 600;
+}
+
+.activeYear span {
+    color: #8b1a2b;
+}
+
+.monthGrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.monthBtn {
+    min-height: 36px;
+    padding: 8px 4px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background-color: transparent;
+    font-family: inherit;
+    font-size: 12px;
+    color: #374151;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.monthBtn:hover {
+    background-color: #fdf2f4;
+    color: #8b1a2b;
+}
+
+.activeMonth,
+.activeMonth:hover {
+    background-color: #8b1a2b;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.carSelectBtn:focus-visible,
+.periodBtn:focus-visible,
+.dropdownItem:focus-visible,
+.monthBtn:focus-visible,
+.yearSelect:focus-visible,
+.actionButton:focus-visible {
+    outline: 2px solid #94132f;
+    outline-offset: 2px;
+}
+
+.chartSection {
+    min-width: 0;
+    margin-top: 20px;
+    margin-bottom: 12px;
+}
+
+
+/* Кнопки керування */
+
+.actionsGroup {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.actionButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 16px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1a1515;
+    white-space: nowrap;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: all 0.2s ease;
+}
+
+.actionButton svg {
+    color: #8b1a2b;
+    flex-shrink: 0;
+}
+
+.actionButton:hover:not(:disabled) {
+    border-color: #8b1a2b;
+    background: #fdf2f4;
+    color: #8b1a2b;
+}
+
+.actionsGroup {
+    min-width: 0;
+    margin-left: auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+@media (max-width: 1024px) {
+    .container {
+        padding: 20px;
+    }
+    .controlBar {
+        margin-bottom: 16px;
+    }
+    .chartSection {
+        margin-top: 16px;
+    }
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 16px;
+    }
+    .title {
+        font-size: 23px;
+    }
+    .header {
+        margin-bottom: 16px;
+    }
+    .controlBar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+    .selectWrapper,
+    .periodWrapper {
+        width: 100%;
+    }
+    .carSelectBtn,
+    .periodBtn {
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+    }
+    .monthPicker {
+        width: 100%;
+        max-width: 320px;
+    }
+    .chartSection {
+        margin-top: 16px;
+    }
+    .actionsGroup {
+        width: 100%;
+        margin-left: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+    .actionButton {
+        width: 100%;
+    }
+}
+
+@media (min-width: 769px) {
+    .container {
+        padding-top: 16px;
+        padding-bottom: 16px;
+    }
+    .header {
+        margin-bottom: 14px;
+    }
+    .controlBar {
+        margin-bottom: 14px;
+    }
+    .chartSection {
+        margin-top: 14px;
+        margin-bottom: 0;
+    }
+}
+
+@media (min-width: 769px) and (max-height: 800px) {
+    .container {
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+    .header {
+        margin-bottom: 12px;
+    }
+    .title {
+        margin-bottom: 4px;
+        font-size: 24px;
+    }
+    .controlBar {
+        margin-bottom: 12px;
+    }
+    .chartSection {
+        margin-top: 12px;
+    }
+}

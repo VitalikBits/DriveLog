@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import styles from './AddRefuelModal.module.css';
+import { fuelService } from '../../services/fuelService';
+import { serviceService } from '../../services/serviceService';
 
 export interface RefuelData {
   vehicleId: string;
@@ -279,6 +281,9 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
     return new Date(parseInt(parts[2], 10), parseInt(parts[1], 10) - 1, parseInt(parts[0], 10));
   };
 
+  const ownRecords = refuelList.filter(item => item.vehicleId === String(selectedCarObj?.id));
+  const latestDate = ownRecords.reduce((latest, item) => Math.max(latest, parseDateStr(item.date).getTime()), 0);
+
   const validate = () => {
     const newErrors: { [key: string]: string } = {};
 
@@ -287,7 +292,7 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
       newErrors.date = "Оберіть дату";
     } else {
       const parts = dateStr.split('.');
-      if (parts.length !== 3) {
+      if (!/^\d{2}\.\d{2}\.\d{4}$/.test(dateStr) || parts.length !== 3) {
         newErrors.date = "Формат: ДД.ММ.РРРР";
       } else {
         const dd = parseInt(parts[0], 10);
@@ -300,6 +305,8 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
           newErrors.date = "Неіснуюча дата";
         } else if (parsedTargetDate > today) {
           newErrors.date = "Дата не може бути у майбутньому";
+        } else if (parsedTargetDate.getTime() < latestDate) {
+          newErrors.date = 'Дата не може бути ранішою за останній запис цього автомобіля';
         }
       }
     }
@@ -378,8 +385,12 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
         newErrors.mileage = "Значення не може бути від'ємним";
       } else if (mileageNum === 0) {
         newErrors.mileage = "Має бути більше за 0";
-      } else if (!Number.isInteger(mileageNum)) {
+      } else if (!/^\d+$/.test(mileage.trim()) || !Number.isSafeInteger(mileageNum)) {
         newErrors.mileage = "Пробіг має бути цілим числом";
+      } else if (mileageNum > 2000000) {
+        newErrors.mileage = 'Максимальний пробіг — 2 000 000 км';
+      } else if (selectedCarObj?.current_mileage !== undefined && mileageNum < selectedCarObj.current_mileage) {
+        newErrors.mileage = `Пробіг не може бути меншим за поточний (${selectedCarObj.current_mileage.toLocaleString('uk-UA')} км)`;
       } else {
 
 
@@ -461,14 +472,6 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
 
     if (!validate()) return;
 
-    const confirmed = window.confirm(
-      `Ви впевнені, що хочете зберегти цю ${isElectric ? 'зарядку' : 'заправку'}?\n\n` +
-      'Після збереження запис неможливо буде редагувати або видалити.'
-    );
-
-    if (!confirmed) return;
-
-
     setIsSaving(true);
     setErrors(prev => {
       const next = { ...prev };
@@ -477,6 +480,33 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
     });
 
     try {
+      const vehicleId = String(selectedCarObj.id);
+      const [fuelLogs, serviceLogs] = await Promise.all([
+        fuelService.getFuelLogs(vehicleId),
+        serviceService.getServiceLogs(vehicleId),
+      ]);
+      const isoDate = dateStr.split('.').reverse().join('-');
+      if (fuelLogs.some(log => log.date.slice(0, 10) > isoDate)) {
+        setErrors(prev => ({ ...prev, date: 'Дата не може бути ранішою за останній запис цього автомобіля' }));
+        return;
+      }
+      const mileageNumber = Number(mileage);
+      const conflict = [...fuelLogs, ...serviceLogs].find(log => {
+        const logDate = log.date.slice(0, 10);
+        return (logDate < isoDate && log.mileage > mileageNumber) ||
+          (logDate > isoDate && log.mileage < mileageNumber) ||
+          (logDate === isoDate && log.mileage > mileageNumber);
+      });
+      if (conflict) {
+        setErrors(prev => ({ ...prev, mileage: `Пробіг суперечить історії автомобіля (${conflict.mileage.toLocaleString('uk-UA')} км)` }));
+        return;
+      }
+      const confirmed = window.confirm(
+        `Ви впевнені, що хочете зберегти цю ${isElectric ? 'зарядку' : 'заправку'}?\n\n` +
+        `Дата: ${dateStr}\nПробіг: ${mileageNumber.toLocaleString('uk-UA')} км\n\n` +
+        'Після збереження запис неможливо буде редагувати або видалити.'
+      );
+      if (!confirmed) return;
       await onAddRefuel({
         vehicleId: String(selectedCarObj?.id),
         date: dateStr,
@@ -511,7 +541,7 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
   ];
 
   const currentYear = new Date().getFullYear();
-  const yearsList = [currentYear];
+  const yearsList = Array.from(new Set([currentYear, ...ownRecords.map(item => parseDateStr(item.date).getFullYear())])).filter(year => year > 0 && year <= currentYear).sort((a, b) => b - a);
 
   const renderCalendarDays = () => {
     const year = currCalendarDate.getFullYear();
@@ -527,7 +557,7 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
 
     for (let day = 1; day <= daysInMonth; day++) {
       const cellDate = new Date(year, month, day);
-      const isFuture = cellDate > today;
+      const isFuture = cellDate > today || cellDate.getTime() < latestDate;
       const formattedCell = `${String(day).padStart(2, '0')}.${String(month + 1).padStart(2, '0')}.${year}`;
       const isActive = formattedCell === dateStr;
 
@@ -566,7 +596,7 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
         </div>
 
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
-          <div className={styles.formBody}>
+          <fieldset disabled={isSaving} className={styles.formBody} style={{ border: 0, margin: 0, minWidth: 0, pointerEvents: isSaving ? 'none' : undefined }}>
             <div className={styles.grid}>
               {/* 1. Автомобіль */}
               <div className={styles.fieldGroup}>
@@ -598,6 +628,10 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
                           className={`${styles.dropdownItem} ${car === carName ? styles.dropdownItemActive : ''}`}
                           onClick={() => {
                             setCar(carName);
+                            setMileage('');
+                            setErrors({});
+                            setDateStr(getTodayFormatted());
+                            setCurrCalendarDate(new Date());
                             onVehicleChange?.(String(carObj.id));
                             setFuelType('');
                             setStation('');
@@ -1040,7 +1074,7 @@ export const AddRefuelModal: React.FC<AddRefuelModalProps> = ({
                 {errors.submit}
               </div>
             )}
-          </div>
+          </fieldset>
 
           {/* 10. Кнопки */}
           <div className={styles.footer}>
